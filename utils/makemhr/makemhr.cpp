@@ -64,15 +64,11 @@
 
 #include "makemhr.h"
 
-#include <atomic>
-#include <complex>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alcomplex.h"
 #include "loaddef.h"
@@ -94,13 +90,17 @@ import zstring_view;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
+#include <complex>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <numbers>
 #include <ranges>
 #include <thread>
+#include <vector>
 
 #include "alformatzsv.hpp"
 #include "alstring.h"

@@ -3,8 +3,6 @@
 
 #include "uhjfilter.h"
 
-#include <complex>
-#include <memory>
 #include <span>
 
 #include "pffft.h"
@@ -20,8 +18,10 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <complex>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <ranges>
 
 #include "core/allpass_conv.hpp"

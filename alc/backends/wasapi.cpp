@@ -43,20 +43,16 @@
 #include <ksmedia.h>
 #endif
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <future>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "althrd_setname.h"
-#include "comptr.h"
 
 #if ALSOFT_UWP
 #include <winrt/Windows.Media.Core.h> // !!This is important!!
@@ -89,6 +85,7 @@ import common.std;
 import alstring;
 import backends.base;
 import backends.exception;
+import comptr;
 import core.converter;
 import core.device;
 import core.logging;
@@ -104,20 +101,24 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <chrono>
 #include <condition_variable>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
 #include <variant>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alstring.h"
 #include "alformat.hpp"
+#include "comptr.hpp"
 #include "core/converter.hpp"
 #include "core/device.h"
 #include "core/logging.h"

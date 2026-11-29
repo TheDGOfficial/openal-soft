@@ -28,12 +28,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <system_error>
-#include <vector>
-
-#include "vector.h"
 
 #include "sndfile.h"
 
@@ -48,6 +44,7 @@ import fmtlib;
 import gsl;
 import numeric;
 import phase_shifter;
+import vector;
 import zstring_view;
 import zudl;
 
@@ -57,8 +54,10 @@ import zudl;
 #include <array>
 #include <bit>
 #include <iostream>
+#include <memory>
 #include <numbers>
 #include <ranges>
+#include <vector>
 
 #include "alformatzsv.hpp"
 #include "alstring.h"
@@ -69,6 +68,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "phase_shifter.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

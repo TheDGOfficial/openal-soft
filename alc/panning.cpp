@@ -22,10 +22,8 @@
 
 #include <charconv>
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alconfig.h"
 #include "alu.h"
@@ -72,11 +70,13 @@ import zudl;
 #include <chrono>
 #include <cmath>
 #include <iterator>
+#include <memory>
 #include <numbers>
 #include <optional>
 #include <ranges>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "AL/alext.h"
 

@@ -26,14 +26,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <atomic>
 #include <cerrno>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
 #include <system_error>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -80,13 +77,16 @@ import ringbuffer;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <exception>
 #include <functional>
+#include <memory>
 #include <ranges>
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

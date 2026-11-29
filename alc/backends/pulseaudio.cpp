@@ -21,12 +21,10 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <concepts>
 #include <cstring>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -54,6 +52,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <limits>
@@ -62,6 +61,7 @@ import zudl;
 #include <ranges>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

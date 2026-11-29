@@ -21,16 +21,13 @@
 #include "config.h"
 
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
 
 #include "alc/alu.h"
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
-#include "almalloc.h"
 #include "core/fpu_ctrl.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
@@ -58,6 +55,7 @@ import openal;
 import al.iface;
 import alc.context;
 import alc.device;
+import almalloc;
 import atomic;
 import core.effects.base;
 import core.except;
@@ -73,11 +71,13 @@ import zudl;
 #include <algorithm>
 #include <bit>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <ranges>
 #include <stdexcept>
 #include <tuple>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"
@@ -89,6 +89,7 @@ import zudl;
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alformat.hpp"
+#include "almalloc.hpp"
 #include "atomic.hpp"
 #include "core/effects/base.hpp"
 #include "core/except.hpp"

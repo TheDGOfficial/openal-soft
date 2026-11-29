@@ -21,14 +21,12 @@
 #include "config.h"
 
 #include <cinttypes>
-#include <memory>
 #include <span>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string_view>
 #include <string.h>
 #include <unistd.h>
-#include <vector>
 
 #include "alc/events.h"
 
@@ -61,9 +59,11 @@ import zudl;
 
 #include <cmath>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <ranges>
 #include <string>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

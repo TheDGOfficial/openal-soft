@@ -24,11 +24,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <span>
-#include <string>
 #include <string_view>
-#include <vector>
 
 #include "alc/events.h"
 #include "pragmadefs.h"
@@ -62,9 +59,11 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <memory>
 #include <ranges>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

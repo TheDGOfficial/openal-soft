@@ -28,15 +28,12 @@
 #include <windows.h>
 #endif
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/effects/base.h"
 #include "alc/events.h"
@@ -106,6 +103,7 @@ import eax.effect;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <bitset>
 #include <chrono>
@@ -114,6 +112,7 @@ import eax.effect;
 #include <functional>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <numbers>
@@ -124,6 +123,7 @@ import eax.effect;
 #include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alc.h"

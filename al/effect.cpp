@@ -22,13 +22,10 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
 
 #include "alc/inprogext.h"
-#include "almalloc.h"
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
@@ -39,6 +36,7 @@ import al.effects.handlers;
 import al.iface;
 import alc.context;
 import alc.device;
+import almalloc;
 import alstring;
 import core.effects.base;
 import core.except;
@@ -53,11 +51,13 @@ import zudl;
 #include <algorithm>
 #include <bit>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <ranges>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"
@@ -67,6 +67,7 @@ import zudl;
 #include "al/effects/handlers.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
+#include "almalloc.hpp"
 #include "alstring.h"
 #include "core/effects/base.hpp"
 #include "core/except.hpp"

@@ -2,12 +2,9 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <complex>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <span>
-#include <vector>
 
 #if HAVE_NEON
 #include <arm_neon.h>
@@ -26,7 +23,6 @@
 #include "pffft.h"
 #include "polyphase_resampler.h"
 #include "vecmat.h"
-#include "vector.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -40,6 +36,7 @@ import core.effectslot;
 import core.fmt_traits;
 import gsl;
 import numeric;
+import vector;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -48,11 +45,14 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <complex>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <numbers>
 #include <ranges>
 #include <variant>
+#include <vector>
 
 #include "core/ambi_utils.hpp"
 #include "core/buffer_storage.h"
@@ -63,6 +63,7 @@ import zudl;
 #include "core/fmt_traits.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

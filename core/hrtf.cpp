@@ -5,10 +5,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "core/hrtf_loader.hpp"
 #include "core/hrtf_resource.hpp"
@@ -43,12 +41,14 @@ import zudl;
 #include <functional>
 #include <istream>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <numbers>
 #include <optional>
 #include <ranges>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "alformat.hpp"
 #include "alformatpath.hpp"

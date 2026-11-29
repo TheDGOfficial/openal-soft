@@ -752,14 +752,14 @@ set(COMMON_SRCS
 set(COMMON_HDRS
     common/alcomplex.h
     common/alformat.hpp
-    common/almalloc.h
+    common/almalloc.hpp
     common/alstring.h
     common/althrd_setname.h
     common/atomic.hpp
     common/bit.hpp
     common/bitset.hpp
     common/cemath.hpp
-    common/comptr.h
+    common/comptr.hpp
     common/disable_alloc.hpp
     common/dynload.hpp
     common/dlopennote.h
@@ -782,7 +782,7 @@ set(COMMON_HDRS
     common/spanstream.hpp
     common/tss.hpp
     common/vecmat.h
-    common/vector.h
+    common/vector.hpp
     common/zstring_view.hpp
     common/zudl.hpp
     gsl/include/gsl/algorithm
@@ -802,10 +802,12 @@ if(HAVE_CXXMODULES)
         alsoft-modules/gsl.cppm
         alsoft-modules/std.cppm
         common/alformat.cppm
+        common/almalloc.cppm
         common/alstring.cppm
         common/atomic.cppm
         common/bit.cppm
         common/cemath.cppm
+        common/comptr.cppm
         common/dynload.cppm
         common/envutils.cppm
         common/expected.cppm
@@ -818,6 +820,7 @@ if(HAVE_CXXMODULES)
         common/phase_shifter.cppm
         common/ringbuffer.cppm
         common/spanstream.cppm
+        common/vector.cppm
         common/zstring_view.cppm
         common/zudl.cppm
     )

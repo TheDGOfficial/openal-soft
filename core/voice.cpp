@@ -2,13 +2,10 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <atomic>
 #include <cstdint>
 #include <cstdlib>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "core/storage_formats.h"
 #include "cpu_caps.h"
@@ -43,13 +40,16 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <optional>
 #include <ranges>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "alstring.h"
 #include "core/ambi_utils.hpp"

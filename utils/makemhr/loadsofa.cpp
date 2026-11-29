@@ -25,12 +25,9 @@
 
 #include "loadsofa.h"
 
-#include <atomic>
 #include <future>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -48,14 +45,17 @@ import gsl;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <functional>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "fmt/base.h"
 #include "fmt/ostream.h"

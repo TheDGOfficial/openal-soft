@@ -29,10 +29,8 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstdlib>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -58,10 +56,12 @@ import gsl;
 #include <iostream>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <optional>
 #include <ranges>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "alstring.h"
 #include "bit.hpp"

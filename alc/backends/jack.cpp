@@ -21,10 +21,8 @@
 #include "config.h"
 
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -55,10 +53,13 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
+#include <memory>
 #include <mutex>
 #include <ranges>
 #include <thread>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

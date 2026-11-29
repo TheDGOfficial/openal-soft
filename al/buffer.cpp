@@ -20,22 +20,17 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
 
 #include "alc/inprogext.h"
-#include "almalloc.h"
 #include "core/resampler_limits.hpp"
 #include "core/storage_formats.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
-#include "vector.h"
 
 #if ALSOFT_EAX
 #include <unordered_set>
@@ -62,6 +57,7 @@ import openal;
 import al.iface;
 import alc.context;
 import alc.device;
+import almalloc;
 import core.except;
 import core.fmt_traits;
 import core.logging;
@@ -70,16 +66,19 @@ import format;
 import gsl;
 import numeric;
 import opthelpers;
+import vector;
 import zudl;
 
 #else
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <functional>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <optional>
@@ -87,6 +86,7 @@ import zudl;
 #include <stdexcept>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"
@@ -95,6 +95,7 @@ import zudl;
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alformat.hpp"
+#include "almalloc.hpp"
 #include "core/except.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
@@ -102,6 +103,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

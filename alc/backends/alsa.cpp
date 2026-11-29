@@ -20,13 +20,10 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -54,12 +51,15 @@ import zstring_view;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <exception>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

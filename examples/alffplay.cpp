@@ -4,15 +4,12 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <future>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "pragmadefs.h"
 
@@ -66,6 +63,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <chrono>
 #include <cmath>
@@ -73,6 +71,7 @@ import zudl;
 #include <deque>
 #include <functional>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <numbers>
 #include <ranges>
@@ -81,6 +80,7 @@ import zudl;
 #include <thread>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alc.h"

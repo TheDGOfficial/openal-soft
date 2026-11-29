@@ -24,15 +24,13 @@
 #include <mmsystem.h>
 #include <mmreg.h>
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/events.h"
 #include "althrd_setname.h"
-#include "vector.h"
 
 #ifndef WAVE_FORMAT_IEEE_FLOAT
 #define WAVE_FORMAT_IEEE_FLOAT  0x0003
@@ -51,16 +49,19 @@ import format;
 import gsl;
 import numeric;
 import ringbuffer;
+import vector;
 import zudl;
 
 #else
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <ranges>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
@@ -72,6 +73,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "ringbuffer.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

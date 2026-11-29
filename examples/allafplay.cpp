@@ -57,10 +57,8 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #ifdef _WIN32
 #if defined(_MSVC_STL_UPDATE) && __has_include(<xfilesystem_abi.h>)
@@ -96,6 +94,7 @@ import zudl;
 #include <functional>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <numbers>
 #include <ranges>
 #include <source_location>
@@ -104,6 +103,7 @@ import zudl;
 #include <thread>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/alc.h"
 #include "AL/al.h"

@@ -2,11 +2,13 @@ module;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <bitset>
 #include <chrono>
 #include <cmath>
 #include <compare>
+#include <complex>
 #include <condition_variable>
 #include <deque>
 #include <exception>
@@ -17,6 +19,7 @@ module;
 #include <istream>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <numbers>
@@ -33,6 +36,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include <vector>
 
 export module common.std;
 
@@ -232,6 +236,103 @@ export namespace std {
     /* array */
     using std::array;
     using std::to_array;
+
+    /* atomic */
+    using std::atomic;
+    using std::atomic_ref;
+    using std::atomic_flag;
+    using std::memory_order;
+    using std::memory_order_relaxed;
+    using std::memory_order_consume;
+    using std::memory_order_acquire;
+    using std::memory_order_release;
+    using std::memory_order_acq_rel;
+    using std::memory_order_seq_cst;
+    using std::atomic_bool;
+    using std::atomic_char;
+    using std::atomic_schar;
+    using std::atomic_uchar;
+    using std::atomic_short;
+    using std::atomic_ushort;
+    using std::atomic_int;
+    using std::atomic_uint;
+    using std::atomic_long;
+    using std::atomic_ulong;
+    using std::atomic_llong;
+    using std::atomic_ullong;
+    using std::atomic_char8_t;
+    using std::atomic_char16_t;
+    using std::atomic_char32_t;
+    using std::atomic_wchar_t;
+    using std::atomic_int8_t;
+    using std::atomic_uint8_t;
+    using std::atomic_int16_t;
+    using std::atomic_uint16_t;
+    using std::atomic_int32_t;
+    using std::atomic_uint32_t;
+    using std::atomic_int64_t;
+    using std::atomic_uint64_t;
+    using std::atomic_int_least8_t;
+    using std::atomic_uint_least8_t;
+    using std::atomic_int_least16_t;
+    using std::atomic_uint_least16_t;
+    using std::atomic_int_least32_t;
+    using std::atomic_uint_least32_t;
+    using std::atomic_int_least64_t;
+    using std::atomic_uint_least64_t;
+    using std::atomic_int_fast8_t;
+    using std::atomic_uint_fast8_t;
+    using std::atomic_int_fast16_t;
+    using std::atomic_uint_fast16_t;
+    using std::atomic_int_fast32_t;
+    using std::atomic_uint_fast32_t;
+    using std::atomic_int_fast64_t;
+    using std::atomic_uint_fast64_t;
+    using std::atomic_intptr_t;
+    using std::atomic_uintptr_t;
+    using std::atomic_size_t;
+    using std::atomic_ptrdiff_t;
+    using std::atomic_intmax_t;
+    using std::atomic_uintmax_t;
+    using std::atomic_signed_lock_free;
+    using std::atomic_unsigned_lock_free;
+    using std::atomic_is_lock_free;
+    using std::atomic_store;
+    using std::atomic_store_explicit;
+    using std::atomic_load;
+    using std::atomic_load_explicit;
+    using std::atomic_exchange;
+    using std::atomic_exchange_explicit;
+    using std::atomic_compare_exchange_weak;
+    using std::atomic_compare_exchange_weak_explicit;
+    using std::atomic_compare_exchange_strong;
+    using std::atomic_compare_exchange_strong_explicit;
+    using std::atomic_fetch_add;
+    using std::atomic_fetch_add_explicit;
+    using std::atomic_fetch_sub;
+    using std::atomic_fetch_sub_explicit;
+    using std::atomic_fetch_and;
+    using std::atomic_fetch_and_explicit;
+    using std::atomic_fetch_or;
+    using std::atomic_fetch_or_explicit;
+    using std::atomic_fetch_xor;
+    using std::atomic_fetch_xor_explicit;
+    using std::atomic_wait;
+    using std::atomic_wait_explicit;
+    using std::atomic_notify_one;
+    using std::atomic_notify_all;
+    using std::atomic_flag_test;
+    using std::atomic_flag_test_explicit;
+    using std::atomic_flag_test_and_set;
+    using std::atomic_flag_test_and_set_explicit;
+    using std::atomic_flag_clear;
+    using std::atomic_flag_clear_explicit;
+    using std::atomic_flag_wait;
+    using std::atomic_flag_wait_explicit;
+    using std::atomic_flag_notify_one;
+    using std::atomic_flag_notify_all;
+    using std::atomic_thread_fence;
+    using std::atomic_signal_fence;
 
     /* bit */
     using std::endian;
@@ -456,6 +557,16 @@ export namespace std {
     using std::is_lteq;
     using std::is_gt;
     using std::is_gteq;
+
+    /* complex */
+    using std::complex;
+    using std::real;
+    using std::imag;
+    using std::arg;
+    using std::norm;
+    using std::conj;
+    using std::proj;
+    using std::polar;
 
     /* condition_variable */
     using std::condition_variable;
@@ -687,6 +798,69 @@ export namespace std {
     using std::numeric_limits;
     using std::float_round_style;
     using std::float_denorm_style;
+
+    /* memory */
+    using std::pointer_traits;
+    using std::allocator;
+    using std::allocator_traits;
+    using std::uses_allocator;
+    using std::unique_ptr;
+    using std::shared_ptr;
+    using std::weak_ptr;
+    using std::owner_less;
+    using std::enable_shared_from_this;
+    using std::bad_weak_ptr;
+    using std::default_delete;
+    using std::allocator_arg;
+    using std::allocator_arg_t;
+    using std::uses_allocator_construction_args;
+    using std::make_obj_using_allocator;
+    using std::uninitialized_construct_using_allocator;
+    using std::to_address;
+    using std::addressof;
+    using std::align;
+    using std::assume_aligned;
+    using std::uninitialized_copy;
+    using std::uninitialized_copy_n;
+    using std::uninitialized_fill;
+    using std::uninitialized_fill_n;
+    using std::uninitialized_move;
+    using std::uninitialized_move_n;
+    using std::uninitialized_default_construct;
+    using std::uninitialized_default_construct_n;
+    using std::uninitialized_value_construct;
+    using std::uninitialized_value_construct_n;
+    using std::construct_at;
+    using std::destroy_at;
+    using std::destroy;
+    using std::destroy_n;
+    namespace ranges {
+        using std::ranges::uninitialized_copy;
+        using std::ranges::uninitialized_copy_n;
+        using std::ranges::uninitialized_fill;
+        using std::ranges::uninitialized_fill_n;
+        using std::ranges::uninitialized_move;
+        using std::ranges::uninitialized_move_n;
+        using std::ranges::uninitialized_default_construct;
+        using std::ranges::uninitialized_default_construct_n;
+        using std::ranges::uninitialized_value_construct;
+        using std::ranges::uninitialized_value_construct_n;
+        using std::ranges::construct_at;
+        using std::ranges::destroy_at;
+        using std::ranges::destroy;
+        using std::ranges::destroy_n;
+    }
+    using std::make_unique;
+    using std::make_unique_for_overwrite;
+    using std::make_shared;
+    using std::make_shared_for_overwrite;
+    using std::allocate_shared;
+    using std::allocate_shared_for_overwrite;
+    using std::static_pointer_cast;
+    using std::dynamic_pointer_cast;
+    using std::const_pointer_cast;
+    using std::reinterpret_pointer_cast;
+    using std::get_deleter;
 
     /* mutex */
     using std::mutex;
@@ -998,6 +1172,9 @@ export namespace std {
     using std::visit;
     using std::holds_alternative;
     using std::get_if;
+
+    /* vector */
+    using std::vector;
 
     /* General purpose and specialized methods and types. */
     using std::begin;
