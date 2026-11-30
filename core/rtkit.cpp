@@ -32,11 +32,8 @@
 
 #include "config.h"
 
-#include <cerrno>
-#include <cstring>
 #include <dbus/dbus.h>
 #include <functional>
-#include <string_view>
 #include <unistd.h>
 #include <sys/types.h>
 #ifdef __linux__
@@ -62,6 +59,7 @@ import zstring_view;
 
 #include <memory>
 #include <mutex>
+#include <string_view>
 
 #include "alformatzsv.hpp"
 #include "core/logging.h"

@@ -27,10 +27,6 @@
 
 #include <cctype>
 #include <cstdarg>
-#include <cstdint>
-#include <cstdlib>
-#include <span>
-#include <string_view>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -53,13 +49,17 @@ import gsl;
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <iterator>
 #include <limits>
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

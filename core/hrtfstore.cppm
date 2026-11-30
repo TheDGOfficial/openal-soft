@@ -1,9 +1,5 @@
 module;
 
-#include <cstddef>
-#include <cstdint>
-#include <span>
-
 #include "intrusive_ptr.h"
 #include "mixer/hrtfdefs.h"
 #include "opthelper_macros.hpp"

@@ -21,11 +21,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <span>
-#include <string_view>
 #include <system_error>
 
 #include "alc/alconfig.h"
@@ -52,9 +47,13 @@ import zudl;
 #include <atomic>
 #include <bit>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <ostream>
+#include <span>
+#include <string_view>
 #include <thread>
 #include <vector>
 

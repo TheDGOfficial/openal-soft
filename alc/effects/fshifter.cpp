@@ -20,9 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-#include <span>
-
 #include "alc/effects/base.h"
 #include "alcomplex.h"
 #include "core/bufferline.h"
@@ -50,9 +47,11 @@ import zudl;
 #include <array>
 #include <cmath>
 #include <complex>
+#include <cstdint>
 #include <numbers>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <variant>
 
 #include "core/ambi_utils.hpp"

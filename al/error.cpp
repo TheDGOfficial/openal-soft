@@ -26,8 +26,6 @@
 
 #include <csignal>
 #include <cstdarg>
-#include <cstdlib>
-#include <string_view>
 
 #include "alc/alconfig.h"
 #include "direct_defs.h"
@@ -53,6 +51,7 @@ import zudl;
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "AL/al.h"

@@ -59,10 +59,6 @@
 
 #include "pffft.h"
 
-#include <cstdint>
-#include <cstdlib>
-#include <span>
-
 #include "opthelper_macros.hpp"
 #include "pragmadefs.h"
 
@@ -119,9 +115,11 @@ import zudl;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <memory>
 #include <new>
 #include <numbers>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -399,7 +397,10 @@ auto valigned(T* ptr) noexcept
     constexpr auto alignmask = std::uintptr_t{SimdSize*sizeof(float) - 1};
     /* NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast) */
     Expects((reinterpret_cast<std::uintptr_t>(ptr) & alignmask) == 0);
+    DIAGNOSTIC_PUSH
+    std_pragma("GCC diagnostic ignored \"-Wignored-attributes\"")
     using ret_t = std::conditional_t<std::is_const_v<T>, v4sf const, v4sf>;
+    DIAGNOSTIC_POP
     return reinterpret_cast<std::add_pointer_t<ret_t>>(ptr);
     /* NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast) */
 }
@@ -2087,7 +2088,7 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const v4sf *vinput, v4sf
      * with an aligned attribute. Even std::assume_aligned<16>(...) fails to
      * suppress the warning.
      */
-    std_pragma("GCC diagnostic ignored \"-Walign-mismatch\"")
+    std_pragma("clang diagnostic ignored \"-Walign-mismatch\"")
 #endif
     if(direction == PFFFT_FORWARD)
     {

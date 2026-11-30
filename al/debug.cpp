@@ -1,8 +1,5 @@
 #include "config.h"
 
-#include <cstdint>
-#include <span>
-#include <string_view>
 #include <unordered_map>
 
 #include "direct_defs.h"
@@ -29,13 +26,16 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdint>
 #include <deque>
 #include <functional>
 #include <mutex>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "AL/al.h"

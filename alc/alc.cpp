@@ -28,17 +28,9 @@
 #include <windows.h>
 #endif
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <span>
-#include <string_view>
-
 #include "alc/effects/base.h"
 #include "alc/events.h"
 #include "alconfig.h"
-#include "alu.h"
 #include "core/ambidefs.h"
 #include "core/bformatdec.h"
 #include "core/cpu_caps.h"
@@ -71,6 +63,7 @@ import common.std;
 import openal;
 
 import al.iface;
+import alc.alu;
 import alc.context;
 import alc.device;
 import alstring;
@@ -108,6 +101,8 @@ import eax.effect;
 #include <bitset>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <iterator>
@@ -119,8 +114,10 @@ import eax.effect;
 #include <optional>
 #include <ranges>
 #include <source_location>
+#include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -136,6 +133,7 @@ import eax.effect;
 #include "al/effect.h"
 #include "al/filter.h"
 #include "al/source.h"
+#include "alc/alu.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alc/context.hpp"

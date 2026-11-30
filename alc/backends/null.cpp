@@ -20,9 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-#include <string_view>
-
 #include "alc/events.h"
 #include "althrd_setname.h"
 
@@ -38,7 +35,9 @@ import core.helpers;
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <exception>
+#include <string_view>
 #include <thread>
 #include <vector>
 

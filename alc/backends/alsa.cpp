@@ -20,11 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-#include <cstring>
-#include <span>
-#include <string_view>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -53,10 +48,13 @@ import zstring_view;
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <vector>

@@ -22,8 +22,6 @@
 
 #include <windows.h>
 
-#include <cstdio>
-#include <cstdlib>
 #include <memory.h>
 
 #include <avrt.h>
@@ -43,12 +41,7 @@
 #include <ksmedia.h>
 #endif
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 #include <future>
-#include <span>
-#include <string_view>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -105,11 +98,15 @@ import zudl;
 #include <bit>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <variant>
 #include <vector>

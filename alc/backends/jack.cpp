@@ -20,10 +20,6 @@
 
 #include "config.h"
 
-#include <cstring>
-#include <span>
-#include <string_view>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -58,6 +54,8 @@ import zudl;
 #include <memory>
 #include <mutex>
 #include <ranges>
+#include <span>
+#include <string_view>
 #include <thread>
 #include <vector>
 

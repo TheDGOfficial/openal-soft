@@ -20,9 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-#include <span>
-
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
 #include "core/mixer.h"
@@ -40,6 +37,7 @@ import core.effectslot;
 #else
 
 #include <array>
+#include <span>
 #include <variant>
 
 #include "core/ambi_utils.hpp"

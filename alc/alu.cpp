@@ -21,14 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "alu.h"
-
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
-#include <span>
-#include <string_view>
-
 #include "core/bformatdec.h"
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
@@ -50,6 +42,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alu;
 import alstring;
 import atomic;
 import cemath;
@@ -83,16 +76,21 @@ import zudl;
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <limits>
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 
+#include "alc/alu.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
 #include "atomic.hpp"

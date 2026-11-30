@@ -20,10 +20,6 @@
 
 #include "config.h"
 
-#include <cstdlib>
-#include <cstring>
-#include <string_view>
-
 #include "alc/events.h"
 #include "pragmadefs.h"
 
@@ -45,6 +41,7 @@ import zudl;
 #else
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "alc/backends/base.hpp"

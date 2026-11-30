@@ -21,12 +21,8 @@
 #include "config.h"
 
 #include <charconv>
-#include <cstdint>
-#include <span>
-#include <string_view>
 
 #include "alconfig.h"
-#include "alu.h"
 #include "core/bformatdec.h"
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
@@ -47,6 +43,7 @@
 import common.std;
 import openal;
 
+import alc.alu;
 import alc.context;
 import alc.device;
 import alstring;
@@ -69,17 +66,21 @@ import zudl;
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <iterator>
 #include <memory>
 #include <numbers>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "AL/alext.h"
 
+#include "alc/alu.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alstring.h"

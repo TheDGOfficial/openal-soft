@@ -23,8 +23,6 @@
 
 #include "config.h"
 
-#include <span>
-
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
@@ -37,10 +35,12 @@ import gsl;
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <iterator>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 
 #include "core/bs2b.hpp"
@@ -127,7 +127,7 @@ void bs2b_processor::cross_feed(std::span<float> const Left, std::span<float> co
     auto rightio = rsamples.begin();
     while(auto rem = std::distance(leftio, lsamples.end()))
     {
-        auto const todo = std::min<ptrdiff_t>(std::ssize(samples), rem);
+        auto const todo = std::min<std::ptrdiff_t>(std::ssize(samples), rem);
 
         /* Process left input */
         auto z_lo = history[0].lo;

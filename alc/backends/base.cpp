@@ -1,9 +1,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-#include <span>
-
 #include "core/mixparams.hpp"
 
 #if HAVE_CXXMODULES
@@ -18,6 +15,8 @@ import format;
 
 #include <atomic>
 #include <chrono>
+#include <cstddef>
+#include <span>
 #include <utility>
 
 #include "alc/backends/base.hpp"

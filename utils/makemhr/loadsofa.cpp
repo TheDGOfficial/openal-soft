@@ -26,8 +26,6 @@
 #include "loadsofa.h"
 
 #include <future>
-#include <span>
-#include <string_view>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -53,7 +51,9 @@ import gsl;
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

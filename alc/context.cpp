@@ -1,9 +1,7 @@
 
 #include "config.h"
 
-#include <string_view>
-
-#include "alc/alu.h"
+#include "bitset.hpp"
 #include "core/voice_change.h"
 #include "intrusive_ptr.h"
 #include "vecmat.h"
@@ -27,6 +25,7 @@ import common.std;
 import openal;
 
 import al.iface;
+import alc.alu;
 import alc.context;
 import alc.device;
 import backends.base;
@@ -45,6 +44,7 @@ import zudl;
 #include <bit>
 #include <functional>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <variant>
 
@@ -58,6 +58,7 @@ import zudl;
 #include "al/event.h"
 #include "al/listener.h"
 #include "al/source.h"
+#include "alc/alu.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"

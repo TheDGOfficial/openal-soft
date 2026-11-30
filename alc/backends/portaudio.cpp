@@ -20,10 +20,6 @@
 
 #include "config.h"
 
-#include <cstring>
-#include <span>
-#include <string_view>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "dlopennote.h"
@@ -47,7 +43,9 @@ import zudl;
 #else
 
 #include <cmath>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

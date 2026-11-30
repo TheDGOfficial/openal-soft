@@ -24,9 +24,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-#include <span>
-
 #include "sndfile.h"
 
 #include "win_main_utf8.h"
@@ -49,10 +46,12 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <iostream>
 #include <memory>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <vector>
 
 #include "alformatzsv.hpp"

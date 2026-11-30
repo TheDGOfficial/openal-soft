@@ -25,10 +25,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <span>
 #include <system_error>
 
 #include "sndfile.h"
@@ -53,10 +49,13 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <vector>
 
 #include "alformatzsv.hpp"

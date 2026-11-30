@@ -20,12 +20,7 @@
 
 #include "config.h"
 
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <poll.h>
-#include <span>
-#include <string_view>
 #include <system_error>
 
 #include "alc/events.h"
@@ -46,7 +41,10 @@ import ringbuffer;
 
 #else
 
+#include <cstddef>
+#include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

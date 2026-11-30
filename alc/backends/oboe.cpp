@@ -1,10 +1,6 @@
 
 #include "config.h"
 
-#include <cstring>
-#include <span>
-#include <string_view>
-
 #include "alc/events.h"
 
 #include "oboe/Oboe.h"
@@ -23,7 +19,9 @@ import ringbuffer;
 
 #else
 
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "alc/backends/base.hpp"

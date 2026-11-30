@@ -5,19 +5,11 @@
 #include <windows.h>
 #endif
 
-#include <cstdlib>
-#include <span>
-#include <string_view>
 #include <system_error>
 
 #ifdef _WIN32
 #include <cctype>
-#if defined(_MSVC_STL_UPDATE) && __has_include(<xfilesystem_abi.h>)
-#include <xfilesystem_abi.h> // HACK: For MSVC?
-#endif
 #include <shlobj.h>
-
-#include "inout_ptr.hpp"
 
 #else
 
@@ -56,7 +48,9 @@ import envutils;
 import filesystem;
 import numeric;
 import zstring_view;
-#if !defined(_WIN32) && HAVE_RTKIT
+#if defined(_WIN32)
+import inout_ptr;
+#elif HAVE_RTKIT
 import core.rtkit;
 import expected;
 #endif
@@ -68,7 +62,9 @@ import expected;
 #include <functional>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -80,7 +76,9 @@ import expected;
 #include "filesystem.h"
 #include "numeric.hpp"
 #include "zstring_view.hpp"
-#if !defined(_WIN32) && HAVE_RTKIT
+#if defined(_WIN32)
+#include "inout_ptr.hpp"
+#elif HAVE_RTKIT
 #include "core/rtkit.hpp"
 #include "expected.hpp"
 #endif

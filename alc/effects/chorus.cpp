@@ -20,9 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-#include <span>
-
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
 #include "core/filters/splitter.h"
@@ -52,10 +49,12 @@ import zudl;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <numbers>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <variant>
 #include <vector>
 

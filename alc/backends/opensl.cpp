@@ -24,9 +24,6 @@
 #include <jni.h>
 
 #include <cstdlib>
-#include <cstring>
-#include <span>
-#include <string_view>
 
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -61,7 +58,9 @@ import zudl;
 #include <mutex>
 #include <new>
 #include <ranges>
+#include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

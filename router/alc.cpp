@@ -1,11 +1,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-#include <cstdlib>
-#include <cstring>
-#include <cstdio>
-#include <string_view>
 #include <unordered_map>
 
 #if HAVE_CXXMODULES
@@ -23,10 +18,12 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <ranges>
+#include <string_view>
 #include <tuple>
 
 #include "AL/alc.h"
@@ -426,7 +423,8 @@ void EnumeratedList::appendDeviceList(gsl::czstring const names, ALCuint const i
     {
         TRACE("Enumerated \"{}\", driver {}", name_end, idx);
         ++count;
-        name_end += strlen(name_end)+1; /* NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic) */
+        /* NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic) */
+        name_end += std::string_view{name_end}.size()+1;
     }
 
     auto const namespan = std::span{names, name_end};

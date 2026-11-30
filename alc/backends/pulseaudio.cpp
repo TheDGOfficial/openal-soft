@@ -21,11 +21,6 @@
 
 #include "config.h"
 
-#include <concepts>
-#include <cstring>
-#include <span>
-#include <string_view>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "dlopennote.h"
@@ -55,11 +50,14 @@ import zudl;
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <concepts>
 #include <limits>
 #include <mutex>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
