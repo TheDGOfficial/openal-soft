@@ -21,9 +21,7 @@
 #include "config.h"
 
 #include <poll.h>
-#include <system_error>
 
-#include "alc/events.h"
 #include "althrd_setname.h"
 
 #include <sndio.h>
@@ -31,6 +29,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import backends.base;
 import backends.exception;
 import core.device;
@@ -45,11 +44,13 @@ import ringbuffer;
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <thread>
 #include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"

@@ -1,14 +1,14 @@
 
 #include "config.h"
 
-#include <cstring>
 #if defined(_WIN32)
 #include <guiddef.h>
+#else
+struct _GUID; /* NOLINT(*-reserved-identifier) */
 #endif
 
+#include "al/eax/api.h"
 #include "direct_defs.h"
-#include "eax/alapi.hpp"
-#include "eax/api.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -17,11 +17,13 @@ import openal;
 
 import alc.context;
 import core.logging;
+import eax.alapi;
 import eax.exception;
 import gsl;
 
 #else
 
+#include <cstring>
 #include <exception>
 #include <mutex>
 #include <string_view>
@@ -30,6 +32,7 @@ import gsl;
 #include "AL/alc.h"
 #include "AL/alext.h"
 
+#include "al/eax/alapi.hpp"
 #include "al/eax/exception.hpp"
 #include "alc/context.hpp"
 #include "core/logging.h"
@@ -55,7 +58,7 @@ void eax_log_exception(std::string_view const message) noexcept
 }
 
 [[nodiscard]]
-auto get_alguid(_GUID const *const guid) -> AL_GUID
+auto get_alguid(_GUID const*const guid) -> AL_GUID
 {
 #if defined(_WIN32)
     static_assert(sizeof(_GUID) == sizeof(AL_GUID));

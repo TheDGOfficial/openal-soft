@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include "alc/alconfig.h"
-#include "alc/events.h"
 #include "althrd_setname.h"
 #include "dlopennote.h"
 
@@ -30,6 +28,8 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
+import alc.events;
 import backends.base;
 import backends.exception;
 import core.device;
@@ -44,6 +44,7 @@ import opthelpers;
 import ringbuffer;
 import zstring_view;
 import zudl;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -59,8 +60,10 @@ import zudl;
 #include <thread>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "core/device.h"
@@ -514,7 +517,7 @@ bool JackPlayback::reset()
     { jack_port_unregister(mClient, port); });
     decltype(mPort){}.swap(mPort);
 
-    mRTMixing = GetConfigValueBool(mDevice.mDeviceName, "jack", "rt-mix", true);
+    mRTMixing = ConfigValueBool(mDevice.mDeviceName, "jack", "rt-mix").value_or(true);
     jack_set_process_callback(mClient,
         mRTMixing ? &JackPlayback::processRtC : &JackPlayback::processC, this);
 
@@ -694,7 +697,7 @@ bool JackBackendFactory::init()
     if(!jack_load())
         return false;
 
-    if(!GetConfigValueBool({}, "jack", "spawn-server", false))
+    if(!ConfigValueBool({}, "jack", "spawn-server").value_or(false))
         ClientOptions = gsl::narrow_cast<jack_options_t>(ClientOptions | JackNoStartServer);
 
     auto&& binname = GetProcBinary().filename().string();

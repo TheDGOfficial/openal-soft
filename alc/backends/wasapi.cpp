@@ -41,10 +41,6 @@
 #include <ksmedia.h>
 #endif
 
-#include <future>
-
-#include "alc/alconfig.h"
-#include "alc/events.h"
 #include "althrd_setname.h"
 
 #if ALSOFT_UWP
@@ -75,6 +71,8 @@ DEFINE_PROPERTYKEY(PKEY_AudioEndpoint_GUID, 0x1da5d803, 0xd492, 0x4edd, 0x8c, 0x
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -90,6 +88,7 @@ import opthelpers;
 import ringbuffer;
 import zudl;
 #include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -101,6 +100,7 @@ import zudl;
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <iterator>
 #include <memory>
 #include <mutex>
@@ -111,8 +111,10 @@ import zudl;
 #include <variant>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alstring.h"
 #include "alformat.hpp"
 #include "comptr.hpp"
@@ -1683,7 +1685,7 @@ auto WasapiPlayback::openProxy(std::string_view const name, DeviceHelper const &
 
 void WasapiPlayback::finalizeFormat(WAVEFORMATEXTENSIBLE &OutputType)
 {
-    if(!GetConfigValueBool(mDevice.mDeviceName, "wasapi", "allow-resampler", true))
+    if(!ConfigValueBool(mDevice.mDeviceName, "wasapi", "allow-resampler").value_or(true))
         mDevice.mSampleRate = gsl::narrow_cast<unsigned>(OutputType.Format.nSamplesPerSec);
     else
         mDevice.mSampleRate = std::min(mDevice.mSampleRate,
@@ -1932,7 +1934,7 @@ auto WasapiPlayback::initSpatial(DeviceHelper &helper, DeviceHandle &mmdev, Spat
     mDevice.mFlags.reset(DeviceFlag::DirectEar).set(DeviceFlag::Virtualization);
     if(streamParams.StaticObjectTypeMask == ChannelMask_Stereo)
         mDevice.FmtChans = DevFmtStereo;
-    if(!GetConfigValueBool(mDevice.mDeviceName, "wasapi", "allow-resampler", true))
+    if(!ConfigValueBool(mDevice.mDeviceName, "wasapi", "allow-resampler").value_or(true))
         mDevice.mSampleRate = gsl::narrow_cast<unsigned>(OutputType.Format.nSamplesPerSec);
     else
         mDevice.mSampleRate = std::min(mDevice.mSampleRate,
@@ -1997,7 +1999,7 @@ auto WasapiPlayback::reset() -> bool
 auto WasapiPlayback::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
     std::variant<PlainDevice,SpatialDevice> &audiodev) -> HRESULT
 {
-    if(GetConfigValueBool(mDevice.mDeviceName, "wasapi", "spatial-api", false))
+    if(ConfigValueBool(mDevice.mDeviceName, "wasapi", "spatial-api").value_or(false))
     {
         if(initSpatial(helper, mmdev, audiodev.emplace<SpatialDevice>()))
             return S_OK;
@@ -2154,7 +2156,7 @@ auto WasapiPlayback::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
         * OutputType.Format.nBlockAlign;
 
     const auto sharemode =
-        GetConfigValueBool(mDevice.mDeviceName, "wasapi", "exclusive-mode", false)
+        ConfigValueBool(mDevice.mDeviceName, "wasapi", "exclusive-mode").value_or(false)
         ? AUDCLNT_SHAREMODE_EXCLUSIVE : AUDCLNT_SHAREMODE_SHARED;
     mExclusiveMode = (sharemode == AUDCLNT_SHAREMODE_EXCLUSIVE);
 

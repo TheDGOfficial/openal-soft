@@ -22,7 +22,6 @@
 
 #include <charconv>
 
-#include "alconfig.h"
 #include "core/bformatdec.h"
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
@@ -43,6 +42,7 @@
 import common.std;
 import openal;
 
+import alc.alconfig;
 import alc.alu;
 import alc.context;
 import alc.device;
@@ -80,6 +80,7 @@ import zudl;
 
 #include "AL/alext.h"
 
+#include "alc/alconfig.hpp"
 #include "alc/alu.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
@@ -300,7 +301,7 @@ void InitNearFieldCtrl(al::Device& device, float const ctrl_dist, unsigned const
     static_assert(chans_per_order3d.size() == MaxAmbiOrder+1);
 
     /* NFC is only used when AvgSpeakerDist is greater than 0. */
-    if(!device.getConfigValueBool("decoder", "nfc", false) || !(ctrl_dist > 0.0f))
+    if(!device.configValue<bool>("decoder", "nfc").value_or(false) || !(ctrl_dist > 0.0f))
         return;
 
     device.AvgSpeakerDist = std::clamp(ctrl_dist, 0.1f, 10.0f);
@@ -320,7 +321,7 @@ void InitDistanceComp(al::Device& device, std::span<Channel const> const channel
 {
     const auto maxdist = std::ranges::max(dists);
 
-    if(!device.getConfigValueBool("decoder", "distance-comp", true) || !(maxdist > 0.0f))
+    if(!device.configValue<bool>("decoder", "distance-comp").value_or(true) || !(maxdist > 0.0f))
         return;
 
     const auto distSampleScale = gsl::narrow_cast<float>(device.mSampleRate)
@@ -1301,8 +1302,8 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
         auto const stablize = device.RealOut.ChannelIndex[FrontCenter] != InvalidChannelIndex
             && device.RealOut.ChannelIndex[FrontLeft] != InvalidChannelIndex
             && device.RealOut.ChannelIndex[FrontRight] != InvalidChannelIndex
-            && device.getConfigValueBool({}, "front-stablizer", false);
-        auto const hqdec = device.getConfigValueBool("decoder", "hq-mode", true);
+            && device.configValue<bool>({}, "front-stablizer").value_or(false);
+        auto const hqdec = device.configValue<bool>("decoder", "hq-mode").value_or(true);
         auto postproc = InitPanning(device, hqdec, stablize, decoder);
         if(decoder)
         {

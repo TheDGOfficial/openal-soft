@@ -806,6 +806,7 @@ if(HAVE_CXXMODULES)
         common/alstring.cppm
         common/atomic.cppm
         common/bit.cppm
+        common/bitset.cppm
         common/cemath.cppm
         common/comptr.cppm
         common/dynload.cppm
@@ -1060,18 +1061,20 @@ set(ALC_SRCS
     alc/panning.cpp)
 set(ALC_HDRS
     alc/alu.hpp
-    alc/alconfig.h
+    alc/alconfig.hpp
     alc/context.hpp
     alc/device.h
     alc/effects/base.h
-    alc/events.h
+    alc/events.hpp
     alc/export_list.h
     alc/inprogext.h)
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS
+        alc/alconfig.cppm
         alc/alu.cppm
         alc/context.cppm
-        alc/device.cppm)
+        alc/device.cppm
+        alc/events.cppm)
 endif()
 
 if(ALSOFT_EAX)
@@ -1090,11 +1093,11 @@ if(ALSOFT_EAX)
         al/eax/effect.hpp
         al/eax/fx_slot_index.h
         al/eax/fx_slots.h
-        al/eax/globals.h
         al/eax/presets.hpp
     )
     if(HAVE_CXXMODULES)
         list(APPEND CORE_MODS
+            al/eax/alapi.cppm
             al/eax/call.cppm
             al/eax/effect.cppm
             al/eax/exception.cppm

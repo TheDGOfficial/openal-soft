@@ -23,8 +23,6 @@
 #include <cerrno>
 #include <ctime>
 
-#include "alc/alconfig.h"
-#include "alc/events.h"
 #include "dlopennote.h"
 #include "pragmadefs.h"
 
@@ -106,6 +104,8 @@ DIAGNOSTIC_POP;
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -122,6 +122,7 @@ import opthelpers;
 import ringbuffer;
 import spanstream;
 import zstring_view;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -145,8 +146,10 @@ import zstring_view;
 #include <utility>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "alstring.h"
@@ -1816,7 +1819,7 @@ auto PipeWirePlayback::reset() -> bool
     pw_stream_add_listener(mStream.get(), &mStreamListener, &streamEvents, this);
 
     auto flags = PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_INACTIVE | PW_STREAM_FLAG_MAP_BUFFERS;
-    if(GetConfigValueBool(mDevice.mDeviceName, "pipewire", "rt-mix", false))
+    if(ConfigValueBool(mDevice.mDeviceName, "pipewire", "rt-mix").value_or(false))
         flags |= PW_STREAM_FLAG_RT_PROCESS;
     if(const auto res = pw_stream_connect(mStream.get(), PW_DIRECTION_OUTPUT, PwIdAny, flags,
         &params, 1))
@@ -2314,7 +2317,7 @@ bool PipeWireBackendFactory::init()
     if(!gEventHandler.init())
         return false;
 
-    if(!GetConfigValueBool({}, "pipewire", "assume-audio", false)
+    if(!ConfigValueBool({}, "pipewire", "assume-audio").value_or(false)
         && !gEventHandler.waitForAudio())
     {
         gEventHandler.kill();

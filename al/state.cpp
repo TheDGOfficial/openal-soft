@@ -26,11 +26,6 @@
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
 
-#if ALSOFT_EAX
-#include "eax/alapi.hpp"
-#include "eax/globals.h"
-#endif // ALSOFT_EAX
-
 #if HAVE_CXXMODULES
 import common.std;
 import openal;
@@ -49,6 +44,9 @@ import gsl;
 import numeric;
 import opthelpers;
 import zudl;
+#if ALSOFT_EAX
+import eax.alapi;
+#endif // ALSOFT_EAX
 
 #else
 
@@ -81,6 +79,9 @@ import zudl;
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "zudl.hpp"
+#if ALSOFT_EAX
+#include "al/eax/alapi.hpp"
+#endif // ALSOFT_EAX
 #endif
 
 

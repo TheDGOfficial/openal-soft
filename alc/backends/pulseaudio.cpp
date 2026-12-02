@@ -21,8 +21,6 @@
 
 #include "config.h"
 
-#include "alc/alconfig.h"
-#include "alc/events.h"
 #include "dlopennote.h"
 
 #include <pulse/pulseaudio.h>
@@ -30,6 +28,8 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
+import alc.events;
 import backends.base;
 import backends.exception;
 import core.device;
@@ -61,8 +61,10 @@ import zudl;
 #include <utility>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "core/device.h"
@@ -884,7 +886,7 @@ void PulsePlayback::open(std::string_view name)
 
     auto flags = PA_STREAM_START_CORKED | PA_STREAM_FIX_FORMAT | PA_STREAM_FIX_RATE |
         PA_STREAM_FIX_CHANNELS;
-    if(!GetConfigValueBool({}, "pulse", "allow-moves", true))
+    if(!ConfigValueBool({}, "pulse", "allow-moves").value_or(true))
         flags |= PA_STREAM_DONT_MOVE;
 
     auto spec = pa_sample_spec{};
@@ -944,9 +946,9 @@ auto PulsePlayback::reset() -> bool
 
     auto flags = PA_STREAM_START_CORKED | PA_STREAM_INTERPOLATE_TIMING
         | PA_STREAM_AUTO_TIMING_UPDATE | PA_STREAM_EARLY_REQUESTS;
-    if(!GetConfigValueBool({}, "pulse", "allow-moves", true))
+    if(!ConfigValueBool({}, "pulse", "allow-moves").value_or(true))
         flags |= PA_STREAM_DONT_MOVE;
-    if(GetConfigValueBool(mDevice.mDeviceName, "pulse", "adjust-latency", false))
+    if(ConfigValueBool(mDevice.mDeviceName, "pulse", "adjust-latency").value_or(false))
     {
         /* ADJUST_LATENCY can't be specified with EARLY_REQUESTS, for some
          * reason. So if the user wants to adjust the overall device latency,
@@ -955,7 +957,7 @@ auto PulsePlayback::reset() -> bool
         flags &= ~PA_STREAM_EARLY_REQUESTS;
         flags |= PA_STREAM_ADJUST_LATENCY;
     }
-    if(GetConfigValueBool(mDevice.mDeviceName, "pulse", "fix-rate", false)
+    if(ConfigValueBool(mDevice.mDeviceName, "pulse", "fix-rate").value_or(false)
         || !mDevice.mFlags.test(DeviceFlag::FrequencyRequest))
         flags |= PA_STREAM_FIX_RATE;
 
@@ -1290,7 +1292,7 @@ void PulseCapture::open(std::string_view name)
     mAttr.fragsize = std::min(samples, mDevice.mSampleRate*50u/1000u) * frame_size;
 
     auto flags = PA_STREAM_START_CORKED | PA_STREAM_ADJUST_LATENCY;
-    if(!GetConfigValueBool({}, "pulse", "allow-moves", true))
+    if(!ConfigValueBool({}, "pulse", "allow-moves").value_or(true))
         flags |= PA_STREAM_DONT_MOVE;
 
     TRACE("Connecting to \"{}\"", pulse_name.empty() ? "(default)"sv:std::string_view{pulse_name});
@@ -1514,7 +1516,7 @@ auto PulseBackendFactory::init() -> bool
 #endif
 
     pulse_ctx_flags = PA_CONTEXT_NOFLAGS;
-    if(!GetConfigValueBool({}, "pulse", "spawn-server", false))
+    if(!ConfigValueBool({}, "pulse", "spawn-server").value_or(false))
         pulse_ctx_flags |= PA_CONTEXT_NOAUTOSPAWN;
 
     try {

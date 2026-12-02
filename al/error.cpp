@@ -25,9 +25,7 @@
 #endif
 
 #include <csignal>
-#include <cstdarg>
 
-#include "alc/alconfig.h"
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
@@ -36,6 +34,7 @@ import openal;
 #include "openal_apientry.h"
 
 import al.iface;
+import alc.alconfig;
 import alc.context;
 import core.except;
 import core.logging;
@@ -48,6 +47,7 @@ import zudl;
 
 #else
 
+#include <cctype>
 #include <functional>
 #include <optional>
 #include <string>
@@ -59,6 +59,7 @@ import zudl;
 #include "AL/alext.h"
 
 #include "al/debug.h"
+#include "alc/alconfig.hpp"
 #include "alc/context.hpp"
 #include "alformat.hpp"
 #include "core/except.hpp"
@@ -98,7 +99,7 @@ void al::Context::setErrorImpl(ALenum const errorCode, al::string_view const fmt
         if(IsDebuggerPresent())
             DebugBreak();
 #elif defined(SIGTRAP)
-        raise(SIGTRAP);
+        std::raise(SIGTRAP);
 #endif
     }
 

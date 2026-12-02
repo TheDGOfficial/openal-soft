@@ -5,6 +5,7 @@ module;
 #include <atomic>
 #include <bit>
 #include <bitset>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <compare>
@@ -14,10 +15,12 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <exception>
 #include <fstream>
 #include <functional>
+#include <future>
 #include <ios>
 #include <iostream>
 #include <istream>
@@ -38,9 +41,12 @@ module;
 #include <streambuf>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <thread>
 #include <tuple>
 #include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -359,6 +365,22 @@ export namespace std {
     /* bitset */
     using std::bitset;
 
+    /* cctype */
+    using std::isalnum;
+    using std::isalpha;
+    using std::islower;
+    using std::isupper;
+    using std::isdigit;
+    using std::isxdigit;
+    using std::iscntrl;
+    using std::isgraph;
+    using std::isspace;
+    using std::isblank;
+    using std::isprint;
+    using std::ispunct;
+    using std::tolower;
+    using std::toupper;
+
     /* chrono */
     namespace chrono {
         using std::chrono::duration;
@@ -672,6 +694,30 @@ export namespace std {
     using std::ldiv;
     using std::lldiv;
 
+    /* cstring */
+    using std::strcpy;
+    using std::strncpy;
+    using std::strcat;
+    using std::strncat;
+    using std::strxfrm;
+    using std::strlen;
+    using std::strcmp;
+    using std::strncmp;
+    using std::strcoll;
+    using std::strchr;
+    using std::strrchr;
+    using std::strspn;
+    using std::strcspn;
+    using std::strpbrk;
+    using std::strstr;
+    using std::strtok;
+    using std::memchr;
+    using std::memcmp;
+    using std::memset;
+    using std::memcpy;
+    using std::memmove;
+    using std::strerror;
+
     /* cstdint */
     using std::int8_t;
     using std::int16_t;
@@ -767,6 +813,19 @@ export namespace std {
     using std::ref;
     using std::cref;
     using std::invoke;
+
+    /* future */
+    using std::promise;
+    using std::packaged_task;
+    using std::future;
+    using std::shared_future;
+    using std::launch;
+    using std::future_status;
+    using std::future_error;
+    using std::future_errc;
+    using std::uses_allocator;
+    using std::async;
+    using std::future_category;
 
     /* ios, iostream, etc... */
     using std::cerr;
@@ -1248,6 +1307,19 @@ export namespace std {
         }
     }
 
+    /* system_error */
+    using std::error_category;
+    using std::error_condition;
+    using std::errc;
+    using std::error_code;
+    using std::system_error;
+    using std::is_error_code_enum;
+    using std::is_error_condition_enum;
+    using std::generic_category;
+    using std::system_category;
+    using std::make_error_code;
+    using std::make_error_condition;
+
     /* thread */
     using std::thread;
     using std::jthread;
@@ -1501,6 +1573,14 @@ export namespace std {
     using std::is_corresponding_member;
 #endif
 
+    /* unordered_map */
+    using std::unordered_map;
+    using std::unordered_multimap;
+
+    /* unordered_set */
+    using std::unordered_set;
+    using std::unordered_multiset;
+
     /* utility */
     using std::cmp_equal;
     using std::cmp_not_equal;
@@ -1524,6 +1604,10 @@ export namespace std {
     using std::tuple_size;
     using std::tuple_element;
     using std::integer_sequence;
+    using std::index_sequence;
+    using std::make_integer_sequence;
+    using std::make_index_sequence;
+    using std::index_sequence_for;
     using std::ignore;
     using std::piecewise_construct;
     using std::piecewise_construct_t;

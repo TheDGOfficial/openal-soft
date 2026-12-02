@@ -29,9 +29,6 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "alc/events.h"
-#include "alconfig.h"
-#include "core/ambidefs.h"
 #include "core/bformatdec.h"
 #include "core/cpu_caps.h"
 #include "core/filters/nfc.h"
@@ -48,7 +45,6 @@
 
 #if ALSOFT_EAX
 #include "al/eax/api.h"
-#include "al/eax/globals.h"
 #endif
 
 #if HAVE_CXXMODULES
@@ -63,6 +59,7 @@ import common.std;
 import openal;
 
 import al.iface;
+import alc.alconfig;
 import alc.alu;
 import alc.context;
 import alc.device;
@@ -70,6 +67,7 @@ import alstring;
 import atomic;
 import backends.base;
 import backends.exception;
+import core.ambi_utils;
 import core.bs2b;
 import core.effectslot;
 import core.except;
@@ -133,6 +131,7 @@ import eax.effect;
 #include "al/effect.h"
 #include "al/filter.h"
 #include "al/source.h"
+#include "alc/alconfig.hpp"
 #include "alc/alu.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
@@ -141,6 +140,7 @@ import eax.effect;
 #include "alformat.hpp"
 #include "alstring.h"
 #include "atomic.hpp"
+#include "core/ambidefs.h"
 #include "core/bs2b.hpp"
 #include "core/effectslot.h"
 #include "core/except.hpp"
@@ -525,7 +525,7 @@ void alc_initconfig()
                 return al::ci_equal(*optval, "true"sv)
                     or strtol(optval->c_str(), nullptr, 0) == 1;
             }
-            return GetConfigValueBool({}, "game_compat", optname, false);
+            return ConfigValueBool({}, "game_compat", optname).value_or(false);
         };
         sBufferSubDataCompat = checkflag("__ALSOFT_ENABLE_SUB_DATA_EXT", "enable-sub-data-ext"sv);
         compatflags.set(CompatFlags::ReverseX, checkflag("__ALSOFT_REVERSE_X", "reverse-x"sv));
@@ -596,14 +596,15 @@ void alc_initconfig()
             TrapALError = al::ci_equal(*traperr, "true"sv)
                 or strtol(traperr->c_str(), nullptr, 0) == 1;
         else
-            TrapALError = GetConfigValueBool({}, {}, "trap-al-error"sv, false);
+            TrapALError = ConfigValueBool({}, {}, "trap-al-error"sv).value_or(false);
 
         traperr = al::getenv("ALSOFT_TRAP_ALC_ERROR");
         if(traperr)
             al::Device::sTrapALCError = al::ci_equal(*traperr, "true"sv)
                 or strtol(traperr->c_str(), nullptr, 0) == 1;
         else
-            al::Device::sTrapALCError = GetConfigValueBool({}, {}, "trap-alc-error"sv, false);
+            al::Device::sTrapALCError = ConfigValueBool({}, {}, "trap-alc-error"sv)
+                .value_or(false);
     }
 
     if(auto boostopt = ConfigValueF32({}, "reverb"sv, "boost"sv))
@@ -755,7 +756,7 @@ void alc_initconfig()
                 or strtol(optval->c_str(), nullptr, 0) == 1;
         }
         else
-            EaxTraceCommits = GetConfigValueBool({}, "eax"sv, "trace-commits"sv, false);
+            EaxTraceCommits = ConfigValueBool({}, "eax"sv, "trace-commits"sv).value_or(false);
     }
 #endif // ALSOFT_EAX
 
@@ -1686,7 +1687,7 @@ auto UpdateDeviceParams(al::Device& device, std::span<AttributePair const> const
         [](Bs2bPostProcess const&) { return 0_uz; },
     }, device.mPostProcess);
 
-    if(device.getConfigValueBool({}, "dither"sv, true))
+    if(device.configValue<bool>({}, "dither"sv).value_or(true))
     {
         auto depth = device.configValue<int>({}, "dither-depth"sv).value_or(0);
         if(depth <= 0)
