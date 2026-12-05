@@ -1,14 +1,15 @@
 
 #include "config.h"
 
-#include "core/mixparams.hpp"
-
-#if HAVE_CXXMODULES
+/* HACK: MSVC seems to crash here with modules. */
+#if HAVE_CXXMODULES && !defined(_MSC_VER)
 import common.std;
 
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
+import core.mixparams;
 import format;
 
 #else
@@ -22,7 +23,9 @@ import format;
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alformat.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
+#include "core/mixparams.hpp"
 #endif
 
 
@@ -71,89 +74,89 @@ void BackendBase::setDefaultWFXChannelOrder() const
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 0;
+    case DevFmtChannels::Mono:
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 0;
         break;
-    case DevFmtStereo:
-        mDevice.RealOut.ChannelIndex[FrontLeft]  = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight] = 1;
+    case DevFmtChannels::Stereo:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)  = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight) = 1;
         break;
-    case DevFmtQuad:
-        mDevice.RealOut.ChannelIndex[FrontLeft]  = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight] = 1;
-        mDevice.RealOut.ChannelIndex[BackLeft]   = 2;
-        mDevice.RealOut.ChannelIndex[BackRight]  = 3;
+    case DevFmtChannels::Quad:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)  = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight) = 1;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)   = 2;
+        mDevice.RealOut.IndexFor(Channel::BackRight)  = 3;
         break;
-    case DevFmtX51:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 2;
-        mDevice.RealOut.ChannelIndex[LFE]         = 3;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 4;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 5;
+    case DevFmtChannels::X51:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 3;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 4;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 5;
         break;
-    case DevFmtX61:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 2;
-        mDevice.RealOut.ChannelIndex[LFE]         = 3;
-        mDevice.RealOut.ChannelIndex[BackCenter]  = 4;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 5;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 6;
+    case DevFmtChannels::X61:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 3;
+        mDevice.RealOut.IndexFor(Channel::BackCenter)  = 4;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 5;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 6;
         break;
-    case DevFmtX71:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 2;
-        mDevice.RealOut.ChannelIndex[LFE]         = 3;
-        mDevice.RealOut.ChannelIndex[BackLeft]    = 4;
-        mDevice.RealOut.ChannelIndex[BackRight]   = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 7;
+    case DevFmtChannels::X71:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 3;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)    = 4;
+        mDevice.RealOut.IndexFor(Channel::BackRight)   = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         break;
-    case DevFmtX714:
-        mDevice.RealOut.ChannelIndex[FrontLeft]     = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]    = 1;
-        mDevice.RealOut.ChannelIndex[FrontCenter]   = 2;
-        mDevice.RealOut.ChannelIndex[LFE]           = 3;
-        mDevice.RealOut.ChannelIndex[BackLeft]      = 4;
-        mDevice.RealOut.ChannelIndex[BackRight]     = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]      = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]     = 7;
-        mDevice.RealOut.ChannelIndex[TopFrontLeft]  = 8;
-        mDevice.RealOut.ChannelIndex[TopFrontRight] = 9;
-        mDevice.RealOut.ChannelIndex[TopBackLeft]   = 10;
-        mDevice.RealOut.ChannelIndex[TopBackRight]  = 11;
+    case DevFmtChannels::X714:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)     = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)    = 1;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter)   = 2;
+        mDevice.RealOut.IndexFor(Channel::LFE)           = 3;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)      = 4;
+        mDevice.RealOut.IndexFor(Channel::BackRight)     = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)      = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)     = 7;
+        mDevice.RealOut.IndexFor(Channel::TopFrontLeft)  = 8;
+        mDevice.RealOut.IndexFor(Channel::TopFrontRight) = 9;
+        mDevice.RealOut.IndexFor(Channel::TopBackLeft)   = 10;
+        mDevice.RealOut.IndexFor(Channel::TopBackRight)  = 11;
         break;
-    case DevFmtX7144:
-        mDevice.RealOut.ChannelIndex[FrontLeft]        = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]       = 1;
-        mDevice.RealOut.ChannelIndex[FrontCenter]      = 2;
-        mDevice.RealOut.ChannelIndex[LFE]              = 3;
-        mDevice.RealOut.ChannelIndex[BackLeft]         = 4;
-        mDevice.RealOut.ChannelIndex[BackRight]        = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]         = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]        = 7;
-        mDevice.RealOut.ChannelIndex[TopFrontLeft]     = 8;
-        mDevice.RealOut.ChannelIndex[TopFrontRight]    = 9;
-        mDevice.RealOut.ChannelIndex[TopBackLeft]      = 10;
-        mDevice.RealOut.ChannelIndex[TopBackRight]     = 11;
-        mDevice.RealOut.ChannelIndex[BottomFrontLeft]  = 12;
-        mDevice.RealOut.ChannelIndex[BottomFrontRight] = 13;
-        mDevice.RealOut.ChannelIndex[BottomBackLeft]   = 14;
-        mDevice.RealOut.ChannelIndex[BottomBackRight]  = 15;
+    case DevFmtChannels::X7144:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)        = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)       = 1;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter)      = 2;
+        mDevice.RealOut.IndexFor(Channel::LFE)              = 3;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)         = 4;
+        mDevice.RealOut.IndexFor(Channel::BackRight)        = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)         = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)        = 7;
+        mDevice.RealOut.IndexFor(Channel::TopFrontLeft)     = 8;
+        mDevice.RealOut.IndexFor(Channel::TopFrontRight)    = 9;
+        mDevice.RealOut.IndexFor(Channel::TopBackLeft)      = 10;
+        mDevice.RealOut.IndexFor(Channel::TopBackRight)     = 11;
+        mDevice.RealOut.IndexFor(Channel::BottomFrontLeft)  = 12;
+        mDevice.RealOut.IndexFor(Channel::BottomFrontRight) = 13;
+        mDevice.RealOut.IndexFor(Channel::BottomBackLeft)   = 14;
+        mDevice.RealOut.IndexFor(Channel::BottomBackRight)  = 15;
         break;
-    case DevFmtX3D71:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 2;
-        mDevice.RealOut.ChannelIndex[LFE]         = 3;
-        mDevice.RealOut.ChannelIndex[Aux0]        = 4;
-        mDevice.RealOut.ChannelIndex[Aux1]        = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 7;
+    case DevFmtChannels::X3D71:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 3;
+        mDevice.RealOut.IndexFor(Channel::Aux0)        = 4;
+        mDevice.RealOut.IndexFor(Channel::Aux1)        = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         break;
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Ambi3D:
         break;
     }
 }
@@ -164,73 +167,73 @@ void BackendBase::setDefaultChannelOrder() const
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtX51:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 2;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 3;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 4;
-        mDevice.RealOut.ChannelIndex[LFE]         = 5;
+    case DevFmtChannels::X51:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 2;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 3;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 4;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 5;
         return;
-    case DevFmtX71:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[BackLeft]    = 2;
-        mDevice.RealOut.ChannelIndex[BackRight]   = 3;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 4;
-        mDevice.RealOut.ChannelIndex[LFE]         = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 7;
+    case DevFmtChannels::X71:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)    = 2;
+        mDevice.RealOut.IndexFor(Channel::BackRight)   = 3;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 4;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         return;
-    case DevFmtX714:
-        mDevice.RealOut.ChannelIndex[FrontLeft]     = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]    = 1;
-        mDevice.RealOut.ChannelIndex[BackLeft]      = 2;
-        mDevice.RealOut.ChannelIndex[BackRight]     = 3;
-        mDevice.RealOut.ChannelIndex[FrontCenter]   = 4;
-        mDevice.RealOut.ChannelIndex[LFE]           = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]      = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]     = 7;
-        mDevice.RealOut.ChannelIndex[TopFrontLeft]  = 8;
-        mDevice.RealOut.ChannelIndex[TopFrontRight] = 9;
-        mDevice.RealOut.ChannelIndex[TopBackLeft]   = 10;
-        mDevice.RealOut.ChannelIndex[TopBackRight]  = 11;
+    case DevFmtChannels::X714:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)     = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)    = 1;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)      = 2;
+        mDevice.RealOut.IndexFor(Channel::BackRight)     = 3;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter)   = 4;
+        mDevice.RealOut.IndexFor(Channel::LFE)           = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)      = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)     = 7;
+        mDevice.RealOut.IndexFor(Channel::TopFrontLeft)  = 8;
+        mDevice.RealOut.IndexFor(Channel::TopFrontRight) = 9;
+        mDevice.RealOut.IndexFor(Channel::TopBackLeft)   = 10;
+        mDevice.RealOut.IndexFor(Channel::TopBackRight)  = 11;
         break;
-    case DevFmtX7144:
-        mDevice.RealOut.ChannelIndex[FrontLeft]        = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]       = 1;
-        mDevice.RealOut.ChannelIndex[BackLeft]         = 2;
-        mDevice.RealOut.ChannelIndex[BackRight]        = 3;
-        mDevice.RealOut.ChannelIndex[FrontCenter]      = 4;
-        mDevice.RealOut.ChannelIndex[LFE]              = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]         = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]        = 7;
-        mDevice.RealOut.ChannelIndex[TopFrontLeft]     = 8;
-        mDevice.RealOut.ChannelIndex[TopFrontRight]    = 9;
-        mDevice.RealOut.ChannelIndex[TopBackLeft]      = 10;
-        mDevice.RealOut.ChannelIndex[TopBackRight]     = 11;
-        mDevice.RealOut.ChannelIndex[BottomFrontLeft]  = 12;
-        mDevice.RealOut.ChannelIndex[BottomFrontRight] = 13;
-        mDevice.RealOut.ChannelIndex[BottomBackLeft]   = 14;
-        mDevice.RealOut.ChannelIndex[BottomBackRight]  = 15;
+    case DevFmtChannels::X7144:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)        = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)       = 1;
+        mDevice.RealOut.IndexFor(Channel::BackLeft)         = 2;
+        mDevice.RealOut.IndexFor(Channel::BackRight)        = 3;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter)      = 4;
+        mDevice.RealOut.IndexFor(Channel::LFE)              = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)         = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)        = 7;
+        mDevice.RealOut.IndexFor(Channel::TopFrontLeft)     = 8;
+        mDevice.RealOut.IndexFor(Channel::TopFrontRight)    = 9;
+        mDevice.RealOut.IndexFor(Channel::TopBackLeft)      = 10;
+        mDevice.RealOut.IndexFor(Channel::TopBackRight)     = 11;
+        mDevice.RealOut.IndexFor(Channel::BottomFrontLeft)  = 12;
+        mDevice.RealOut.IndexFor(Channel::BottomFrontRight) = 13;
+        mDevice.RealOut.IndexFor(Channel::BottomBackLeft)   = 14;
+        mDevice.RealOut.IndexFor(Channel::BottomBackRight)  = 15;
         break;
-    case DevFmtX3D71:
-        mDevice.RealOut.ChannelIndex[FrontLeft]   = 0;
-        mDevice.RealOut.ChannelIndex[FrontRight]  = 1;
-        mDevice.RealOut.ChannelIndex[Aux0]        = 2;
-        mDevice.RealOut.ChannelIndex[Aux1]        = 3;
-        mDevice.RealOut.ChannelIndex[FrontCenter] = 4;
-        mDevice.RealOut.ChannelIndex[LFE]         = 5;
-        mDevice.RealOut.ChannelIndex[SideLeft]    = 6;
-        mDevice.RealOut.ChannelIndex[SideRight]   = 7;
+    case DevFmtChannels::X3D71:
+        mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
+        mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
+        mDevice.RealOut.IndexFor(Channel::Aux0)        = 2;
+        mDevice.RealOut.IndexFor(Channel::Aux1)        = 3;
+        mDevice.RealOut.IndexFor(Channel::FrontCenter) = 4;
+        mDevice.RealOut.IndexFor(Channel::LFE)         = 5;
+        mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
+        mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         return;
 
     /* Same as WFX order */
-    case DevFmtMono:
-    case DevFmtStereo:
-    case DevFmtQuad:
-    case DevFmtX61:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Mono:
+    case DevFmtChannels::Stereo:
+    case DevFmtChannels::Quad:
+    case DevFmtChannels::X61:
+    case DevFmtChannels::Ambi3D:
         setDefaultWFXChannelOrder();
         break;
     }

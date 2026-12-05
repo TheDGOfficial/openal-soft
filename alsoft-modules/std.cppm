@@ -44,6 +44,7 @@ module;
 #include <system_error>
 #include <thread>
 #include <tuple>
+#include <typeinfo>
 #include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
@@ -654,16 +655,16 @@ export namespace std {
     /*using std::size_t;*/
     using std::abort;
     using std::exit;
-    using std::quick_exit;
     using std::_Exit; /* NOLINT(bugprone-reserved-identifier) */
     using std::atexit;
-    using std::at_quick_exit;
     using std::system;
     using std::getenv;
-    using std::malloc;
-#if !defined(_MSVC_STL_UPDATE)
+#if !defined(_WIN32)
+    using std::quick_exit;
+    using std::at_quick_exit;
     using std::aligned_alloc;
 #endif
+    using std::malloc;
     using std::calloc;
     using std::realloc;
     using std::free;
@@ -1346,6 +1347,11 @@ export namespace std {
     using std::apply;
     using std::make_from_tuple;
 
+    /* typeinfo */
+    using std::type_info;
+    using std::bad_typeid;
+    using std::bad_cast;
+
     /* type_traits */
     using std::integral_constant;
     using std::bool_constant;
@@ -1596,7 +1602,6 @@ export namespace std {
     using std::declval;
     using std::in_range;
     using std::make_pair;
-    using std::get;
     using std::pair;
     using std::tuple;
     using std::tuple_size;

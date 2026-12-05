@@ -20,13 +20,9 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
-#include "core/fpu_ctrl.h"
 #include "direct_defs.h"
-#include "intrusive_ptr.h"
 
 #if ALSOFT_EAX
 #include "eax/api.h"
@@ -57,9 +53,11 @@ import atomic;
 import bitset;
 import core.effects.base;
 import core.except;
+import core.fpu_ctrl;
 import core.logging;
 import format;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import opthelpers;
 import zudl;
@@ -78,6 +76,7 @@ import zudl;
 #include <stdexcept>
 #include <string_view>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 #include "AL/al.h"
@@ -96,8 +95,10 @@ import zudl;
 #include "bitset.hpp"
 #include "core/effects/base.hpp"
 #include "core/except.hpp"
+#include "core/fpu_ctrl.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "zudl.hpp"

@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include "althrd_setname.h"
-#include "dlopennote.h"
 
 #include <alsa/asoundlib.h>
 
@@ -32,9 +31,11 @@ import alc.alconfig;
 import alc.events;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import format;
 import gsl;
@@ -42,6 +43,7 @@ import inout_ptr;
 import numeric;
 import ringbuffer;
 import zstring_view;
+#include "dlopennote_macros.hpp"
 
 #else
 
@@ -65,9 +67,11 @@ import zstring_view;
 #include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "gsl/gsl"
 #include "inout_ptr.hpp"
@@ -684,13 +688,13 @@ auto AlsaPlayback::reset() -> bool
     auto format = SND_PCM_FORMAT_UNKNOWN;
     switch(mDevice.FmtType)
     {
-    case DevFmtByte: format = SND_PCM_FORMAT_S8; break;
-    case DevFmtUByte: format = SND_PCM_FORMAT_U8; break;
-    case DevFmtShort: format = SND_PCM_FORMAT_S16; break;
-    case DevFmtUShort: format = SND_PCM_FORMAT_U16; break;
-    case DevFmtInt: format = SND_PCM_FORMAT_S32; break;
-    case DevFmtUInt: format = SND_PCM_FORMAT_U32; break;
-    case DevFmtFloat: format = SND_PCM_FORMAT_FLOAT; break;
+    case DevFmtType::Byte: format = SND_PCM_FORMAT_S8; break;
+    case DevFmtType::UByte: format = SND_PCM_FORMAT_U8; break;
+    case DevFmtType::Short: format = SND_PCM_FORMAT_S16; break;
+    case DevFmtType::UShort: format = SND_PCM_FORMAT_U16; break;
+    case DevFmtType::Int: format = SND_PCM_FORMAT_S32; break;
+    case DevFmtType::UInt: format = SND_PCM_FORMAT_U32; break;
+    case DevFmtType::Float: format = SND_PCM_FORMAT_FLOAT; break;
     }
 
     auto allowmmap = ConfigValueBool(mDevice.mDeviceName, "alsa"sv, "mmap"sv).value_or(true);
@@ -721,15 +725,15 @@ auto AlsaPlayback::reset() -> bool
             snd_pcm_format_t format;
             DevFmtType fmttype;
         };
-        static constexpr auto formatlist = std::array{
-            FormatMap{SND_PCM_FORMAT_FLOAT, DevFmtFloat },
-            FormatMap{SND_PCM_FORMAT_S32,   DevFmtInt   },
-            FormatMap{SND_PCM_FORMAT_U32,   DevFmtUInt  },
-            FormatMap{SND_PCM_FORMAT_S16,   DevFmtShort },
-            FormatMap{SND_PCM_FORMAT_U16,   DevFmtUShort},
-            FormatMap{SND_PCM_FORMAT_S8,    DevFmtByte  },
-            FormatMap{SND_PCM_FORMAT_U8,    DevFmtUByte },
-        };
+        static auto constexpr formatlist = std::to_array<FormatMap>({
+            {SND_PCM_FORMAT_FLOAT, DevFmtType::Float },
+            {SND_PCM_FORMAT_S32,   DevFmtType::Int   },
+            {SND_PCM_FORMAT_U32,   DevFmtType::UInt  },
+            {SND_PCM_FORMAT_S16,   DevFmtType::Short },
+            {SND_PCM_FORMAT_U16,   DevFmtType::UShort},
+            {SND_PCM_FORMAT_S8,    DevFmtType::Byte  },
+            {SND_PCM_FORMAT_U8,    DevFmtType::UByte },
+        });
 
         for(const auto &fmt : formatlist)
         {
@@ -749,8 +753,8 @@ auto AlsaPlayback::reset() -> bool
         CHECK(snd_pcm_hw_params_set_channels_near(mPcmHandle, hp.get(), &numchans));
         if(numchans < 1)
             throw al::backend_exception{al::backend_error::DeviceError, "Got 0 device channels"};
-        if(numchans == 1) mDevice.FmtChans = DevFmtMono;
-        else mDevice.FmtChans = DevFmtStereo;
+        if(numchans == 1) mDevice.FmtChans = DevFmtChannels::Mono;
+        else mDevice.FmtChans = DevFmtChannels::Stereo;
     }
     /* set rate (implicitly constrains period/buffer parameters) */
     if(!ConfigValueBool(mDevice.mDeviceName, "alsa", "allow-resampler").value_or(false)
@@ -928,13 +932,13 @@ void AlsaCapture::open(std::string_view name)
     auto format = SND_PCM_FORMAT_UNKNOWN;
     switch(mDevice.FmtType)
     {
-    case DevFmtByte: format = SND_PCM_FORMAT_S8; break;
-    case DevFmtUByte: format = SND_PCM_FORMAT_U8; break;
-    case DevFmtShort: format = SND_PCM_FORMAT_S16; break;
-    case DevFmtUShort: format = SND_PCM_FORMAT_U16; break;
-    case DevFmtInt: format = SND_PCM_FORMAT_S32; break;
-    case DevFmtUInt: format = SND_PCM_FORMAT_U32; break;
-    case DevFmtFloat: format = SND_PCM_FORMAT_FLOAT; break;
+    case DevFmtType::Byte: format = SND_PCM_FORMAT_S8; break;
+    case DevFmtType::UByte: format = SND_PCM_FORMAT_U8; break;
+    case DevFmtType::Short: format = SND_PCM_FORMAT_S16; break;
+    case DevFmtType::UShort: format = SND_PCM_FORMAT_U16; break;
+    case DevFmtType::Int: format = SND_PCM_FORMAT_S32; break;
+    case DevFmtType::UInt: format = SND_PCM_FORMAT_U32; break;
+    case DevFmtType::Float: format = SND_PCM_FORMAT_FLOAT; break;
     }
 
     auto bufferSizeInFrames = snd_pcm_uframes_t{std::max(mDevice.mBufferSize,
@@ -1077,7 +1081,8 @@ void AlsaCapture::captureSamples(std::span<std::byte> outbuffer)
         outbuffer = outbuffer.subspan(as_unsigned(amt*bpf));
     }
     if(!outbuffer.empty())
-        std::ranges::fill(outbuffer, (mDevice.FmtType==DevFmtUByte)?std::byte{0x80}:std::byte{0});
+        std::ranges::fill(outbuffer, (mDevice.FmtType==DevFmtType::UByte) ? std::byte{0x80}
+            : std::byte{0});
 }
 
 auto AlsaCapture::availableSamples() -> std::size_t

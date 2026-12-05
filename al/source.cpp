@@ -21,10 +21,8 @@
 #include "config.h"
 
 #include "alc/inprogext.h"
-#include "core/storage_formats.h"
 #include "core/voice_change.h"
 #include "direct_defs.h"
-#include "intrusive_ptr.h"
 
 #if ALSOFT_EAX
 #include "eax/api.h"
@@ -53,9 +51,11 @@ import backends.base;
 import core.except;
 import core.logging;
 import core.mixer.defs;
+import core.storage_formats;
 import core.voice;
 import format;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import opthelpers;
 import zudl;
@@ -112,8 +112,10 @@ import zudl;
 #include "core/except.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"
+#include "core/storage_formats.hpp"
 #include "core/voice.h"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "zudl.hpp"
@@ -691,8 +693,8 @@ void InitVoice(Voice& voice, al::Source& source, al::BufferQueueItem const *cons
 
     auto const *const buffer = BufferList->mBuffer.get();
     voice.mFrequency = buffer->mSampleRate;
-    if(buffer->mChannels == FmtStereo && source.mStereoMode == SourceStereo::Enhanced)
-        voice.mFmtChannels = FmtSuperStereo;
+    if(buffer->mChannels == FmtChannels::Stereo && source.mStereoMode == SourceStereo::Enhanced)
+        voice.mFmtChannels = FmtChannels::SuperStereo;
     else
         voice.mFmtChannels = buffer->mChannels;
     voice.mFrameStep = buffer->channelsFromFmt();
@@ -700,7 +702,7 @@ void InitVoice(Voice& voice, al::Source& source, al::BufferQueueItem const *cons
     voice.mSamplesPerBlock = buffer->mBlockAlign;
     voice.mAmbiLayout = IsUHJ(voice.mFmtChannels) ? AmbiLayout::FuMa : buffer->mAmbiLayout;
     voice.mAmbiScaling = IsUHJ(voice.mFmtChannels) ? AmbiScaling::N3D : buffer->mAmbiScaling;
-    voice.mAmbiOrder = (voice.mFmtChannels == FmtSuperStereo) ? 1 : buffer->mAmbiOrder;
+    voice.mAmbiOrder = (voice.mFmtChannels == FmtChannels::SuperStereo) ? 1 : buffer->mAmbiOrder;
 
     if(buffer->mCallback) voice.mFlags.set(VoiceFlag::IsCallback);
     else if(source.mSourceType == AL_STATIC) voice.mFlags.set(VoiceFlag::IsStatic);

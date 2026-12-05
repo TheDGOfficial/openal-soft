@@ -23,7 +23,6 @@
 #include <cerrno>
 #include <ctime>
 
-#include "dlopennote.h"
 #include "pragmadefs.h"
 
 /* Ignore warnings caused by PipeWire headers (lots in standard C++ mode). GCC
@@ -33,16 +32,8 @@
 DIAGNOSTIC_PUSH
 std_pragma("GCC diagnostic ignored \"-Wpedantic\"")
 std_pragma("GCC diagnostic ignored \"-Wconversion\"")
-std_pragma("GCC diagnostic ignored \"-Wfloat-conversion\"")
-std_pragma("GCC diagnostic ignored \"-Wmissing-field-initializers\"")
-std_pragma("GCC diagnostic ignored \"-Wunused-parameter\"")
 std_pragma("GCC diagnostic ignored \"-Wold-style-cast\"")
-std_pragma("GCC diagnostic ignored \"-Wsign-compare\"")
-std_pragma("GCC diagnostic ignored \"-Winline\"")
-std_pragma("GCC diagnostic ignored \"-Wpragmas\"")
 std_pragma("GCC diagnostic ignored \"-Wvla\"")
-std_pragma("GCC diagnostic ignored \"-Winvalid-constexpr\"")
-std_pragma("GCC diagnostic ignored \"-Weverything\"")
 #include "pipewire/pipewire.h"
 #include "pipewire/extensions/metadata.h"
 #include "spa/buffer/buffer.h"
@@ -52,53 +43,6 @@ std_pragma("GCC diagnostic ignored \"-Weverything\"")
 #include "spa/param/param.h"
 #include "spa/pod/builder.h"
 #include "spa/utils/json.h"
-
-/* NOLINTBEGIN : All kinds of unsafe C stuff here from PipeWire headers
- * (function-like macros, C style casts in macros, etc), which we can't do
- * anything about except wrap into inline functions.
- */
-namespace {
-/* Wrap some nasty macros here too... */
-template<typename ...Args>
-auto ppw_core_add_listener(pw_core *core, Args&& ...args)
-{ return pw_core_add_listener(core, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_core_sync(pw_core *core, Args&& ...args)
-{ return pw_core_sync(core, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_registry_add_listener(pw_registry *reg, Args&& ...args)
-{ return pw_registry_add_listener(reg, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_node_add_listener(pw_node *node, Args&& ...args)
-{ return pw_node_add_listener(node, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_node_subscribe_params(pw_node *node, Args&& ...args)
-{ return pw_node_subscribe_params(node, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_metadata_add_listener(pw_metadata *mdata, Args&& ...args)
-{ return pw_metadata_add_listener(mdata, std::forward<Args>(args)...); }
-
-
-constexpr auto get_pod_type(const spa_pod *pod) noexcept
-{ return SPA_POD_TYPE(pod); }
-
-template<typename T>
-constexpr auto get_pod_body(spa_pod const *const pod, std::size_t const count) noexcept
-{ return std::span<T>{static_cast<T*>(SPA_POD_BODY(pod)), count}; }
-template<typename T, std::size_t N>
-constexpr auto get_pod_body(spa_pod const *const pod) noexcept
-{ return std::span<T,N>{static_cast<T*>(SPA_POD_BODY(pod)), N}; }
-
-constexpr auto get_array_value_type(spa_pod const *const pod) noexcept
-{ return SPA_POD_ARRAY_VALUE_TYPE(pod); }
-
-constexpr auto make_pod_builder(void *const data, uint32_t const size) noexcept
-{ return SPA_POD_BUILDER_INIT(data, size); }
-
-constexpr auto PwIdAny = PW_ID_ANY;
-
-} // namespace
-/* NOLINTEND */
 DIAGNOSTIC_POP;
 
 #if HAVE_CXXMODULES
@@ -109,9 +53,11 @@ import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import filesystem;
 import fmtlib;
@@ -122,6 +68,7 @@ import opthelpers;
 import ringbuffer;
 import spanstream;
 import zstring_view;
+#include "dlopennote_macros.hpp"
 #include "opthelper_macros.hpp"
 
 #else
@@ -153,9 +100,11 @@ import zstring_view;
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "alstring.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "filesystem.h"
 #include "fmt/format.h"
@@ -170,8 +119,38 @@ import zstring_view;
 
 namespace {
 
+/* NOLINTBEGIN : All kinds of unsafe C stuff here from PipeWire headers
+ * (function-like macros, C style casts in macros, etc), which we can't do
+ * anything about except wrap into inline functions.
+ */
+DIAGNOSTIC_PUSH
+std_pragma("GCC diagnostic ignored \"-Wpedantic\"")
+std_pragma("GCC diagnostic ignored \"-Wold-style-cast\"")
+[[nodiscard]]
+auto get_pod_type(const spa_pod *pod) noexcept
+{ return SPA_POD_TYPE(pod); }
+
+template<typename T> [[nodiscard]]
+auto get_pod_body(spa_pod const *const pod, std::size_t const count) noexcept
+{ return std::span<T>{static_cast<T*>(SPA_POD_BODY(pod)), count}; }
+template<typename T, std::size_t N> [[nodiscard]]
+auto get_pod_body(spa_pod const *const pod) noexcept
+{ return std::span<T,N>{static_cast<T*>(SPA_POD_BODY(pod)), N}; }
+
+[[nodiscard]]
+auto get_array_value_type(spa_pod const *const pod) noexcept
+{ return SPA_POD_ARRAY_VALUE_TYPE(pod); }
+
+[[nodiscard]]
+auto make_pod_builder(void *const data, uint32_t const size) noexcept
+{ return SPA_POD_BUILDER_INIT(data, size); }
+
+constexpr auto PwIdAny = PW_ID_ANY;
+DIAGNOSTIC_POP
+/* NOLINTEND */
+
 template<typename T> [[nodiscard]] constexpr
-auto as_const_ptr(T *ptr) noexcept -> std::add_const_t<T>* { return ptr; }
+auto as_const_ptr(T* ptr) noexcept -> std::add_const_t<T>* { return ptr; }
 
 struct SpaHook : spa_hook {
     SpaHook() : spa_hook{} { }
@@ -676,13 +655,13 @@ struct NodeProxy {
             { static_cast<NodeProxy*>(object_)->paramCallback(seq_, id_, index_, next_, param_); };
             return ret;
         });
-        ppw_node_add_listener(mNode.get(), &mListener, &nodeEvents, this);
+        pw_node_add_listener(mNode.get(), &mListener, &nodeEvents, this);
 
         /* Track changes to the enumerable and current formats (indicates the
          * default and active format, which is what we're interested in).
          */
         auto fmtids = std::to_array<uint32_t>({SPA_PARAM_EnumFormat, SPA_PARAM_Format});
-        ppw_node_subscribe_params(mNode.get(), fmtids.data(), fmtids.size());
+        pw_node_subscribe_params(mNode.get(), fmtids.data(), fmtids.size());
     }
 
     static void infoCallback(void *object, const pw_node_info *info) noexcept;
@@ -705,7 +684,7 @@ struct MetadataProxy {
             ret.property = propertyCallback;
             return ret;
         });
-        ppw_metadata_add_listener(mMetadata.get(), &mListener, &metadataEvents, this);
+        pw_metadata_add_listener(mMetadata.get(), &mListener, &metadataEvents, this);
     }
 
     static auto propertyCallback(void *object, uint32_t id, gsl::czstring key, gsl::czstring type,
@@ -796,7 +775,7 @@ struct EventManager {
          * complete until after currently scheduled events.
          */
         if(!initIsDone(std::memory_order_relaxed))
-            mInitSeq = ppw_core_sync(mCore.get(), PW_ID_CORE, mInitSeq);
+            mInitSeq = pw_core_sync(mCore.get(), PW_ID_CORE, mInitSeq);
     }
 
     void addCallback(uint32_t id, uint32_t permissions, gsl::czstring type, uint32_t version,
@@ -1002,25 +981,25 @@ void DeviceNode::parsePositions(spa_pod const *value, bool const force_update) n
         mIs51Rear = false;
 
         if(MatchChannelMap(chanmap, X714Map))
-            mChannels = DevFmtX714;
+            mChannels = DevFmtChannels::X714;
         else if(MatchChannelMap(chanmap, X71Map))
-            mChannels = DevFmtX71;
+            mChannels = DevFmtChannels::X71;
         else if(MatchChannelMap(chanmap, X61Map))
-            mChannels = DevFmtX61;
+            mChannels = DevFmtChannels::X61;
         else if(MatchChannelMap(chanmap, X51Map))
-            mChannels = DevFmtX51;
+            mChannels = DevFmtChannels::X51;
         else if(MatchChannelMap(chanmap, X51RearMap))
         {
-            mChannels = DevFmtX51;
+            mChannels = DevFmtChannels::X51;
             mIs51Rear = true;
         }
         else if(MatchChannelMap(chanmap, QuadMap))
-            mChannels = DevFmtQuad;
+            mChannels = DevFmtChannels::Quad;
         else if(MatchChannelMap(chanmap, StereoMap)
             || MatchChannelMap(chanmap, AuxStereoMap))
-            mChannels = DevFmtStereo;
+            mChannels = DevFmtChannels::Stereo;
         else
-            mChannels = DevFmtMono;
+            mChannels = DevFmtChannels::Mono;
     }
     TRACE("  {} position{} for {}{}", chanmap.size(), (chanmap.size()==1)?"":"s",
         DevFmtChannelsString(mChannels), mIs51Rear?"(rear)":"");
@@ -1047,9 +1026,9 @@ void DeviceNode::parseChannelCount(spa_pod const *value, bool const force_update
         mIs51Rear = false;
 
         if(*chancount >= 2)
-            mChannels = DevFmtStereo;
+            mChannels = DevFmtChannels::Stereo;
         else if(*chancount >= 1)
-            mChannels = DevFmtMono;
+            mChannels = DevFmtChannels::Mono;
     }
     TRACE("  {} channel{} for {}", *chancount, (*chancount==1)?"":"s",
         DevFmtChannelsString(mChannels));
@@ -1323,7 +1302,7 @@ auto EventManager::init() -> bool
         { static_cast<EventManager*>(object)->coreCallback(id, seq); };
         return ret;
     });
-    ppw_core_add_listener(mCore.get(), &mCoreListener, &coreEvents, this);
+    pw_core_add_listener(mCore.get(), &mCoreListener, &coreEvents, this);
 
     mRegistry = PwRegistryPtr{pw_core_get_registry(mCore.get(), PW_VERSION_REGISTRY, 0)};
     if(!mRegistry)
@@ -1344,12 +1323,12 @@ auto EventManager::init() -> bool
         { static_cast<EventManager*>(object)->removeCallback(id); };
         return ret;
     });
-    ppw_registry_add_listener(mRegistry.get(), &mRegistryListener, &registryEvents, this);
+    pw_registry_add_listener(mRegistry.get(), &mRegistryListener, &registryEvents, this);
 
     /* Set an initial sequence ID for initialization, to trigger after the
      * registry is first populated.
      */
-    mInitSeq = ppw_core_sync(mCore.get(), PW_ID_CORE, 0);
+    mInitSeq = pw_core_sync(mCore.get(), PW_ID_CORE, 0);
 
     if(const auto res = mLoop.start())
     {
@@ -1486,18 +1465,18 @@ auto make_spa_info(DeviceBase &device, bool const is51rear, use_f32p_e const use
     auto info = spa_audio_info_raw{};
     if(use_f32p)
     {
-        device.FmtType = DevFmtFloat;
+        device.FmtType = DevFmtType::Float;
         info.format = SPA_AUDIO_FORMAT_F32P;
     }
     else switch(device.FmtType)
     {
-    case DevFmtByte: info.format = SPA_AUDIO_FORMAT_S8; break;
-    case DevFmtUByte: info.format = SPA_AUDIO_FORMAT_U8; break;
-    case DevFmtShort: info.format = SPA_AUDIO_FORMAT_S16; break;
-    case DevFmtUShort: info.format = SPA_AUDIO_FORMAT_U16; break;
-    case DevFmtInt: info.format = SPA_AUDIO_FORMAT_S32; break;
-    case DevFmtUInt: info.format = SPA_AUDIO_FORMAT_U32; break;
-    case DevFmtFloat: info.format = SPA_AUDIO_FORMAT_F32; break;
+    case DevFmtType::Byte: info.format = SPA_AUDIO_FORMAT_S8; break;
+    case DevFmtType::UByte: info.format = SPA_AUDIO_FORMAT_U8; break;
+    case DevFmtType::Short: info.format = SPA_AUDIO_FORMAT_S16; break;
+    case DevFmtType::UShort: info.format = SPA_AUDIO_FORMAT_U16; break;
+    case DevFmtType::Int: info.format = SPA_AUDIO_FORMAT_S32; break;
+    case DevFmtType::UInt: info.format = SPA_AUDIO_FORMAT_U32; break;
+    case DevFmtType::Float: info.format = SPA_AUDIO_FORMAT_F32; break;
     }
 
     info.rate = device.mSampleRate;
@@ -1505,19 +1484,19 @@ auto make_spa_info(DeviceBase &device, bool const is51rear, use_f32p_e const use
     auto map = std::span<const spa_audio_channel>{};
     switch(device.FmtChans)
     {
-    case DevFmtMono: map = MonoMap; break;
-    case DevFmtStereo: map = StereoMap; break;
-    case DevFmtQuad: map = QuadMap; break;
-    case DevFmtX51:
+    case DevFmtChannels::Mono: map = MonoMap; break;
+    case DevFmtChannels::Stereo: map = StereoMap; break;
+    case DevFmtChannels::Quad: map = QuadMap; break;
+    case DevFmtChannels::X51:
         if(is51rear) map = X51RearMap;
         else map = X51Map;
         break;
-    case DevFmtX61: map = X61Map; break;
-    case DevFmtX71: map = X71Map; break;
-    case DevFmtX714: map = X714Map; break;
-    case DevFmtX3D71: map = X71Map; break;
-    case DevFmtX7144:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::X61: map = X61Map; break;
+    case DevFmtChannels::X71: map = X71Map; break;
+    case DevFmtChannels::X714: map = X714Map; break;
+    case DevFmtChannels::X3D71: map = X71Map; break;
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::Ambi3D:
         info.flags |= SPA_AUDIO_FLAG_UNPOSITIONED;
         info.channels = device.channelsFromFmt();
         break;
@@ -1754,7 +1733,7 @@ auto PipeWirePlayback::reset() -> bool
             if(!mDevice.mFlags.test(DeviceFlag::ChannelsRequest)
                 && match->mChannels != InvalidChannelConfig)
                 mDevice.FmtChans = match->mChannels;
-            if(match->mChannels == DevFmtStereo && match->mIsHeadphones)
+            if(match->mChannels == DevFmtChannels::Stereo && match->mIsHeadphones)
                 mDevice.mFlags.set(DeviceFlag::DirectEar);
             is51rear = match->mIs51Rear;
         }

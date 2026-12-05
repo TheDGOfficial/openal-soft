@@ -23,9 +23,6 @@
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
 #include "core/filters/biquad.h"
-#include "core/mixer.h"
-#include "core/mixparams.hpp"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -35,6 +32,9 @@ import core.context;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.mixer;
+import core.mixparams;
+import intrusive_ptr;
 
 #else
 
@@ -52,6 +52,9 @@ import core.effectslot;
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
+#include "core/mixer.hpp"
+#include "core/mixparams.hpp"
+#include "intrusive_ptr.hpp"
 #endif
 
 struct BufferStorage;

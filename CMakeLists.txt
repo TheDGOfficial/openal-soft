@@ -384,7 +384,7 @@ if(MSVC)
     # C4373 - virtual function overrides 'base_function', previous versions of
     #         the compiler did not override when parameters only differed by
     #         const/volatile qualifiers
-    list(APPEND C_FLAGS /W4 $<$<COMPILE_LANGUAGE:C>:/wd4116> /wd4127 /wd4324 /wd4373 /utf-8
+    list(APPEND C_FLAGS /W4 /wd4116 /wd4127 /wd4324 /wd4373 /utf-8
         $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
 
     if(NOT DXSDK_DIR)
@@ -762,7 +762,8 @@ set(COMMON_HDRS
     common/comptr.hpp
     common/disable_alloc.hpp
     common/dynload.hpp
-    common/dlopennote.h
+    common/dlopennote.hpp
+    common/dlopennote_macros.hpp
     common/expected.hpp
     common/filesystem.h
     common/flexarray.hpp
@@ -770,12 +771,12 @@ set(COMMON_HDRS
     common/gsl_macros.hpp
     common/inout_ptr.hpp
     common/instance_of.hpp
-    common/intrusive_ptr.h
+    common/intrusive_ptr.hpp
     common/numeric.hpp
     common/openal_apientry.h
     common/opthelper_macros.hpp
     common/opthelpers.hpp
-    common/pffft.h
+    common/pffft.hpp
     common/polyphase_resampler.h
     common/pragmadefs.h
     common/ringbuffer.hpp
@@ -809,6 +810,7 @@ if(HAVE_CXXMODULES)
         common/bitset.cppm
         common/cemath.cppm
         common/comptr.cppm
+        common/dlopennote.cppm
         common/dynload.cppm
         common/envutils.cppm
         common/expected.cppm
@@ -816,8 +818,10 @@ if(HAVE_CXXMODULES)
         common/flexarray.cppm
         common/hann_window.cppm
         common/inout_ptr.cppm
+        common/intrusive_ptr.cppm
         common/numeric.cppm
         common/opthelpers.cppm
+        common/pffft.cppm
         common/phase_shifter.cppm
         common/ringbuffer.cppm
         common/spanstream.cppm
@@ -871,7 +875,7 @@ set(CORE_HDRS
     core/ambidefs.h
     core/ambi_utils.hpp
     core/async_event.hpp
-    core/bformatdec.h
+    core/bformatdec.hpp
     core/bs2b.hpp
     core/bsinc_defs.h
     core/bsinc_tables.hpp
@@ -879,56 +883,66 @@ set(CORE_HDRS
     core/buffer_storage.h
     core/context.h
     core/converter.hpp
-    core/cpu_caps.h
+    core/cpu_caps.hpp
     core/cubic_defs.h
     core/cubic_tables.hpp
     core/decoderbase.hpp
-    core/devfmttraits.hpp
-    core/devformat.h
+    core/devformat.hpp
     core/device.h
     core/effects/base.hpp
     core/effectslot.h
     core/encoderbase.hpp
     core/filters/biquad.h
     core/filters/nfc.h
-    core/filters/splitter.h
+    core/filters/splitter.hpp
     core/fmt_traits.hpp
-    core/fpu_ctrl.h
+    core/fpu_ctrl.hpp
     core/front_stablizer.hpp
     core/hrtf.hpp
     core/hrtf_loader.hpp
     core/hrtf_resource.hpp
     core/mastering.h
-    core/mixer.h
+    core/mixer.hpp
     core/mixparams.hpp
     core/resampler_limits.hpp
-    core/storage_formats.h
+    core/storage_formats.hpp
     core/tsmefilter.hpp
-    core/uhjfilter.h
+    core/uhjfilter.hpp
     core/voice.h
     core/voice_change.h)
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS
         core/allpass_conv.cppm
+        core/allpass_iir.cppm
         core/ambdec.cppm
         core/ambi_utils.cppm
         core/async_event.cppm
+        core/bformatdec.cppm
         core/bs2b.cppm
         core/bsinc_tables.cppm
         core/buffer_storage.cppm
         core/context.cppm
         core/converter.cppm
+        core/cpu_caps.cppm
         core/cubic_tables.cppm
+        core/devformat.cppm
         core/device.cppm
         core/effects/base.cppm
         core/effectslot.cppm
         core/except.cppm
+        core/filters/splitter.cppm
         core/fmt_traits.cppm
+        core/fpu_ctrl.cppm
         core/front_stablizer.cppm
         core/helpers.cppm
         core/hrtf.cppm
         core/hrtfstore.cppm
         core/logging.cppm
+        core/mixer.cppm
+        core/mixparams.cppm
+        core/storage_formats.cppm
+        core/tsmefilter.cppm
+        core/uhjfilter.cppm
         core/voice.cppm)
 else()
     list(APPEND CORE_HDRS
@@ -989,9 +1003,9 @@ list(APPEND CORE_SRCS
 list(APPEND CORE_HDRS
     core/mixer/defs.hpp
     core/mixer/hrtfbase.hpp
-    core/mixer/hrtfdefs.h)
+    core/mixer/hrtfdefs.hpp)
 if(HAVE_CXXMODULES)
-    list(APPEND CORE_MODS  core/mixer/defs.cppm core/mixer/hrtfbase.cppm)
+    list(APPEND CORE_MODS  core/mixer/defs.cppm core/mixer/hrtfbase.cppm core/mixer/hrtfdefs.cppm)
 endif()
 
 # AL and related routines
@@ -2123,8 +2137,21 @@ set(UNICODE_FLAG )
 if(MINGW)
     set(UNICODE_FLAG ${UNICODE_FLAG} -municode)
 endif()
+
+macro(add_utf8_main target)
+    if(CMAKE_VERSION GREATER_EQUAL 3.23)
+        target_sources(${target}
+            PRIVATE FILE_SET internal_headers TYPE HEADERS
+            FILES common/win_main_utf8.h
+        )
+    else()
+        target_sources(${target} PRIVATE common/win_main_utf8.h)
+    endif()
+endmacro()
+
 if(ALSOFT_UTILS)
     add_executable(openal-info utils/openal-info.c)
+    add_utf8_main(openal-info)
     target_include_directories(openal-info
         PRIVATE ${OpenAL_BINARY_DIR} ${OpenAL_SOURCE_DIR}/common)
     target_compile_options(openal-info PRIVATE ${C_FLAGS})
@@ -2138,11 +2165,13 @@ if(ALSOFT_UTILS)
 
     if(SNDFILE_FOUND)
         add_executable(uhjdecoder utils/uhjdecoder.cpp)
+        add_utf8_main(uhjdecoder)
         target_link_libraries(uhjdecoder PRIVATE alsoft::common SndFile::SndFile ${UNICODE_FLAG})
         set_target_properties(uhjdecoder PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/uhjdecoder.cpp")
 
         add_executable(uhjencoder utils/uhjencoder.cpp)
+        add_utf8_main(uhjencoder)
         target_link_libraries(uhjencoder PRIVATE alsoft::common SndFile::SndFile ${UNICODE_FLAG})
         set_target_properties(uhjencoder PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/uhjencoder.cpp")
@@ -2157,9 +2186,20 @@ if(ALSOFT_UTILS)
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/sofa-support.cpp"
             "${OpenAL_SOURCE_DIR}/utils/sofa-support.h")
 
-        add_executable(makemhr utils/makemhr/loaddef.cpp utils/makemhr/loaddef.h
-            utils/makemhr/loadsofa.cpp utils/makemhr/loadsofa.h
-            utils/makemhr/makemhr.cpp utils/makemhr/makemhr.h)
+        add_executable(makemhr)
+        if(CMAKE_VERSION GREATER_EQUAL 3.23)
+            target_sources(makemhr
+                PRIVATE utils/makemhr/loaddef.cpp utils/makemhr/loadsofa.cpp
+                    utils/makemhr/makemhr.cpp
+                PRIVATE FILE_SET internal_headers TYPE HEADERS
+                FILES utils/makemhr/loaddef.h utils/makemhr/loadsofa.h
+                    utils/makemhr/makemhr.h common/win_main_utf8.h
+            )
+        else()
+            target_sources(${target} PRIVATE utils/makemhr/loaddef.cpp utils/makemhr/loadsofa.cpp
+                utils/makemhr/makemhr.cpp utils/makemhr/loaddef.h utils/makemhr/loadsofa.h
+                utils/makemhr/makemhr.h common/win_main_utf8.h)
+        endif()
         target_link_libraries(makemhr PRIVATE alsoft::common alsoft.sofa-support ${UNICODE_FLAG})
         set_target_properties(makemhr PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/makemhr/loaddef.cpp"
@@ -2173,6 +2213,7 @@ if(ALSOFT_UTILS)
         endif()
 
         add_executable(sofa-info utils/sofa-info.cpp)
+        add_utf8_main(sofa-info)
         target_link_libraries(sofa-info PRIVATE alsoft::common alsoft.sofa-support ${UNICODE_FLAG})
         set_target_properties(sofa-info PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/sofa-info.cpp")
@@ -2205,14 +2246,15 @@ endif()
 add_library(alsoft.excommon STATIC EXCLUDE_FROM_ALL)
 if(CMAKE_VERSION GREATER_EQUAL 3.23)
     target_sources(alsoft.excommon PRIVATE examples/common/alhelpers.c
-        PUBLIC FILE_SET HEADERS FILES examples/common/alhelpers.h examples/common/alhelpers.hpp)
+        PUBLIC FILE_SET HEADERS FILES examples/common/alhelpers.h examples/common/alhelpers.hpp
+            common/win_main_utf8.h)
     if(HAVE_CXXMODULES)
         target_sources(alsoft.excommon
             PUBLIC FILE_SET CXX_MODULES FILES examples/common/alhelpers.cppm)
     endif()
 else()
     target_sources(alsoft.excommon PRIVATE examples/common/alhelpers.c
-        PUBLIC examples/common/alhelpers.h examples/common/alhelpers.hpp)
+        PUBLIC examples/common/alhelpers.h examples/common/alhelpers.hpp common/win_main_utf8.h)
 endif()
 target_compile_definitions(alsoft.excommon PUBLIC ${CPP_DEFS})
 target_include_directories(alsoft.excommon PUBLIC ${OpenAL_BINARY_DIR} ${OpenAL_SOURCE_DIR}/common)

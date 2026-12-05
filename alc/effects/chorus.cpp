@@ -22,11 +22,8 @@
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "core/filters/splitter.h"
-#include "core/mixer.h"
-#include "core/mixparams.hpp"
 #include "core/resampler_limits.hpp"
-#include "intrusive_ptr.h"
+#include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -37,8 +34,12 @@ import core.cubic_tables;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.filters.splitter;
+import core.mixer;
 import core.mixer.defs;
+import core.mixparams;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import opthelpers;
 import zudl;
@@ -64,8 +65,12 @@ import zudl;
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
+#include "core/filters/splitter.hpp"
 #include "core/mixer/defs.hpp"
+#include "core/mixer.hpp"
+#include "core/mixparams.hpp"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "zudl.hpp"

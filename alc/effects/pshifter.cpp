@@ -20,13 +20,9 @@
 
 #include "config.h"
 
-
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "core/mixer.h"
-#include "core/mixparams.hpp"
-#include "intrusive_ptr.h"
-#include "pffft.h"
+#include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -35,8 +31,12 @@ import core.ambi_utils;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.mixer;
 import core.mixer.defs;
+import core.mixparams;
+import intrusive_ptr;
 import numeric;
+import pffft;
 import vector;
 import window.hann;
 import zudl;
@@ -59,8 +59,12 @@ import zudl;
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/mixer/defs.hpp"
+#include "core/mixer.hpp"
+#include "core/mixparams.hpp"
 #include "hann_window.hpp"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
+#include "pffft.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 #endif
@@ -132,7 +136,7 @@ struct PshifterState final : EffectState {
 void PshifterState::deviceUpdate(DeviceBase const *device, BufferStorage const*)
 {
     if(!mFft)
-        mFft = PFFFTSetup{StftSize, PFFFT_REAL};
+        mFft = PFFFTSetup{StftSize, pffft_mode::real};
 
     /* (Re-)initializing parameters and clear the buffers. */
     mCount       = 0;
@@ -220,7 +224,7 @@ void PshifterState::process(const size_t samplesToDo,
                 std::multiplies{});
 
             mFft.transform_ordered(mFftBuffer.begin(), mFftBuffer.begin(), mFftWorkBuffer.begin(),
-                PFFFT_FORWARD);
+                pffft_direction::forward);
 
             mSynthesisBuffer.fill(FrequencyBin{});
 
@@ -381,7 +385,7 @@ void PshifterState::process(const size_t samplesToDo,
              * accumulate for the output with windowing.
              */
             mFft.transform_ordered(mFftBuffer.begin(), mFftBuffer.begin(), mFftWorkBuffer.begin(),
-                PFFFT_BACKWARD);
+                pffft_direction::backward);
 
             std::ranges::transform(mFftBuffer, gWindow, mFftBuffer.begin(),
                 [](const float a, const float w) noexcept

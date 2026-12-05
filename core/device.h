@@ -12,20 +12,20 @@
 #include <variant>
 
 #include "alformat.hpp"
-#include "ambidefs.h"
 #include "atomic.hpp"
 #include "bitset.hpp"
-#include "bufferline.h"
-#include "decoderbase.hpp"
-#include "devformat.h"
-#include "encoderbase.hpp"
-#include "filters/nfc.h"
+#include "core/ambidefs.h"
+#include "core/bufferline.h"
+#include "core/decoderbase.hpp"
+#include "core/devformat.hpp"
+#include "core/encoderbase.hpp"
+#include "core/filters/nfc.h"
+#include "core/mixer/hrtfdefs.hpp"
+#include "core/mixparams.hpp"
+#include "core/resampler_limits.hpp"
 #include "flexarray.hpp"
 #include "gsl/gsl"
-#include "intrusive_ptr.h"
-#include "mixer/hrtfdefs.h"
-#include "mixparams.hpp"
-#include "resampler_limits.hpp"
+#include "intrusive_ptr.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 
@@ -177,7 +177,7 @@ struct DeviceBase {
     float mXOverFreq{400.0f};
     /* If the main device mix is horizontal/2D only. */
     bool m2DMixing{false};
-    /* For DevFmtAmbi* output only, specifies the channel order and
+    /* For DevFmtChannels::Ambi* output only, specifies the channel order and
      * normalization.
      */
     DevAmbiLayout mAmbiLayout{DevAmbiLayout::Default};

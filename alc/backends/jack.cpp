@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include "althrd_setname.h"
-#include "dlopennote.h"
 
 #include <jack/jack.h>
 
@@ -32,9 +31,11 @@ import alc.alconfig;
 import alc.events;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import filesystem;
 import format;
@@ -44,6 +45,7 @@ import opthelpers;
 import ringbuffer;
 import zstring_view;
 import zudl;
+#include "dlopennote_macros.hpp"
 #include "opthelper_macros.hpp"
 
 #else
@@ -66,9 +68,11 @@ import zudl;
 #include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "filesystem.h"
 #include "gsl/gsl"
@@ -543,7 +547,7 @@ bool JackPlayback::reset()
     }
 
     /* Force 32-bit float output. */
-    mDevice.FmtType = DevFmtFloat;
+    mDevice.FmtType = DevFmtType::Float;
 
     try {
         const auto numchans = std::size_t{mDevice.channelsFromFmt()};
@@ -570,10 +574,10 @@ bool JackPlayback::reset()
             { jack_port_unregister(mClient, port); });
             mPort.resize(2_uz);
             mPort.shrink_to_fit();
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         }
         else if(mPort.size() == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             throw;
     }

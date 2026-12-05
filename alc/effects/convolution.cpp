@@ -8,15 +8,9 @@
 #include <xmmintrin.h>
 #endif
 
+#include "alc/effects/base.h"
 #include "alcomplex.h"
-#include "base.h"
 #include "core/bufferline.h"
-#include "core/filters/splitter.h"
-#include "core/mixer.h"
-#include "core/storage_formats.h"
-#include "core/uhjfilter.h"
-#include "intrusive_ptr.h"
-#include "pffft.h"
 #include "polyphase_resampler.h"
 #include "vecmat.h"
 
@@ -26,12 +20,19 @@ import common.std;
 import core.ambi_utils;
 import core.buffer_storage;
 import core.context;
+import core.devformat;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.filters.splitter;
 import core.fmt_traits;
+import core.mixer;
+import core.storage_formats;
+import core.uhjfilter;
 import gsl;
+import intrusive_ptr;
 import numeric;
+import pffft;
 import vector;
 import zudl;
 #include "gsl_macros.hpp"
@@ -56,12 +57,19 @@ import zudl;
 #include "core/ambi_utils.hpp"
 #include "core/buffer_storage.h"
 #include "core/context.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
+#include "core/filters/splitter.hpp"
 #include "core/fmt_traits.hpp"
+#include "core/mixer.hpp"
+#include "core/storage_formats.hpp"
+#include "core/uhjfilter.hpp"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
+#include "pffft.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 #endif
@@ -174,50 +182,50 @@ struct ChanPosMap {
  * have its own output target since the main mixing buffer won't have an LFE
  * channel (due to being B-Format).
  */
-constexpr std::array MonoMap{
-    ChanPosMap{FrontCenter, std::array{0.0f, 0.0f, -1.0f}}
-};
-constexpr std::array StereoMap{
-    ChanPosMap{FrontLeft,  std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight, std::array{ sin30, 0.0f, -cos30}},
-};
-constexpr std::array RearMap{
-    ChanPosMap{BackLeft,  std::array{-sin30, 0.0f, cos30}},
-    ChanPosMap{BackRight, std::array{ sin30, 0.0f, cos30}},
-};
-constexpr std::array QuadMap{
-    ChanPosMap{FrontLeft,  std::array{-sin45, 0.0f, -cos45}},
-    ChanPosMap{FrontRight, std::array{ sin45, 0.0f, -cos45}},
-    ChanPosMap{BackLeft,   std::array{-sin45, 0.0f,  cos45}},
-    ChanPosMap{BackRight,  std::array{ sin45, 0.0f,  cos45}},
-};
-constexpr std::array X51Map{
-    ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontCenter, std::array{  0.0f, 0.0f,  -1.0f}},
-    ChanPosMap{LFE, {}},
-    ChanPosMap{SideLeft,    std::array{-sin110, 0.0f, -cos110}},
-    ChanPosMap{SideRight,   std::array{ sin110, 0.0f, -cos110}},
-};
-constexpr std::array X61Map{
-    ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontCenter, std::array{  0.0f, 0.0f,  -1.0f}},
-    ChanPosMap{LFE, {}},
-    ChanPosMap{BackCenter,  std::array{ 0.0f, 0.0f, 1.0f} },
-    ChanPosMap{SideLeft,    std::array{-1.0f, 0.0f, 0.0f} },
-    ChanPosMap{SideRight,   std::array{ 1.0f, 0.0f, 0.0f} },
-};
-constexpr std::array X71Map{
-    ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontCenter, std::array{  0.0f, 0.0f,  -1.0f}},
-    ChanPosMap{LFE, {}},
-    ChanPosMap{BackLeft,    std::array{-sin30, 0.0f, cos30}},
-    ChanPosMap{BackRight,   std::array{ sin30, 0.0f, cos30}},
-    ChanPosMap{SideLeft,    std::array{ -1.0f, 0.0f,  0.0f}},
-    ChanPosMap{SideRight,   std::array{  1.0f, 0.0f,  0.0f}},
-};
+constexpr auto MonoMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontCenter, .pos=std::array{0.0f, 0.0f, -1.0f}}
+});
+constexpr auto StereoMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,  .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight, .pos=std::array{ sin30, 0.0f, -cos30}},
+});
+constexpr auto RearMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::BackLeft,  .pos=std::array{-sin30, 0.0f, cos30}},
+    {.channel=Channel::BackRight, .pos=std::array{ sin30, 0.0f, cos30}},
+});
+constexpr auto QuadMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,  .pos=std::array{-sin45, 0.0f, -cos45}},
+    {.channel=Channel::FrontRight, .pos=std::array{ sin45, 0.0f, -cos45}},
+    {.channel=Channel::BackLeft,   .pos=std::array{-sin45, 0.0f,  cos45}},
+    {.channel=Channel::BackRight,  .pos=std::array{ sin45, 0.0f,  cos45}},
+});
+constexpr auto X51Map = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontCenter, .pos=std::array{  0.0f, 0.0f,  -1.0f}},
+    {.channel=Channel::LFE, .pos={}},
+    {.channel=Channel::SideLeft,    .pos=std::array{-sin110, 0.0f, -cos110}},
+    {.channel=Channel::SideRight,   .pos=std::array{ sin110, 0.0f, -cos110}},
+});
+constexpr auto X61Map = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontCenter, .pos=std::array{  0.0f, 0.0f,  -1.0f}},
+    {.channel=Channel::LFE, .pos={}},
+    {.channel=Channel::BackCenter,  .pos=std::array{ 0.0f, 0.0f, 1.0f}},
+    {.channel=Channel::SideLeft,    .pos=std::array{-1.0f, 0.0f, 0.0f}},
+    {.channel=Channel::SideRight,   .pos=std::array{ 1.0f, 0.0f, 0.0f}},
+});
+constexpr auto X71Map = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontCenter, .pos=std::array{  0.0f, 0.0f,  -1.0f}},
+    {.channel=Channel::LFE, .pos={}},
+    {.channel=Channel::BackLeft,    .pos=std::array{-sin30, 0.0f, cos30}},
+    {.channel=Channel::BackRight,   .pos=std::array{ sin30, 0.0f, cos30}},
+    {.channel=Channel::SideLeft,    .pos=std::array{ -1.0f, 0.0f,  0.0f}},
+    {.channel=Channel::SideRight,   .pos=std::array{  1.0f, 0.0f,  0.0f}},
+});
 
 
 constexpr size_t ConvolveUpdateSize{256};
@@ -278,7 +286,7 @@ struct ConvolutionState final : public EffectState {
     AmbiScaling mAmbiScaling{};
     unsigned mAmbiOrder{};
 
-    size_t mFifoPos{0};
+    std::size_t mFifoPos{0};
     alignas(16) std::array<float,ConvolveUpdateSamples*2> mInput{};
     al::vector<std::array<float,ConvolveUpdateSamples>,16> mFilter;
     al::vector<std::array<float,ConvolveUpdateSamples*2>,16> mOutput;
@@ -287,8 +295,8 @@ struct ConvolutionState final : public EffectState {
     alignas(16) std::array<float,ConvolveUpdateSize> mFftBuffer{};
     alignas(16) std::array<float,ConvolveUpdateSize> mFftWorkBuffer{};
 
-    size_t mCurrentSegment{0};
-    size_t mNumConvolveSegs{0};
+    std::size_t mCurrentSegment{0};
+    std::size_t mNumConvolveSegs{0};
 
     struct ChannelData {
         alignas(16) FloatBufferLine mBuffer{};
@@ -345,7 +353,7 @@ void ConvolutionState::deviceUpdate(const DeviceBase *device, const BufferStorag
     static constexpr auto MaxConvolveAmbiOrder = 1u;
 
     if(!mFft)
-        mFft = PFFFTSetup{ConvolveUpdateSize, PFFFT_REAL};
+        mFft = PFFFTSetup{ConvolveUpdateSize, pffft_mode::real};
 
     mFifoPos = 0;
     mInput.fill(0.0f);
@@ -369,7 +377,8 @@ void ConvolutionState::deviceUpdate(const DeviceBase *device, const BufferStorag
     mAmbiOrder = std::min(buffer->mAmbiOrder, MaxConvolveAmbiOrder);
 
     const auto realChannels = buffer->channelsFromFmt();
-    const auto numChannels = (mChannels == FmtUHJ2) ? 3u : ChannelsFromFmt(mChannels, mAmbiOrder);
+    const auto numChannels = (mChannels == FmtChannels::UHJ2) ? 3u
+        : ChannelsFromFmt(mChannels, mAmbiOrder);
 
     mChans.resize(numChannels);
 
@@ -486,7 +495,7 @@ void ConvolutionState::deviceUpdate(const DeviceBase *device, const BufferStorag
             /* Reorder backward to make it suitable for pffft_zconvolve and the
              * subsequent pffft_transform(..., PFFFT_BACKWARD).
              */
-            mFft.zreorder(ffttmp.begin(), filteriter, PFFFT_BACKWARD);
+            mFft.zreorder(ffttmp.begin(), filteriter, pffft_direction::backward);
             std::advance(filteriter, ConvolveUpdateSize);
         }
     }
@@ -506,8 +515,9 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
     const float gain{slot->Gain};
     if(IsAmbisonic(mChannels))
     {
-        auto const &device = context->mDevice;
-        if(mChannels == FmtUHJ2 && !std::holds_alternative<UhjPostProcess>(device.mPostProcess))
+        auto const& device = context->mDevice;
+        if(mChannels == FmtChannels::UHJ2
+            && !std::holds_alternative<UhjPostProcess>(device.mPostProcess))
         {
             mMix = &ConvolutionState::UpsampleMix;
             mChans[0].mHfScale = 1.0f;
@@ -540,7 +550,7 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
         al::Vector U{N.cross_product(V)};
         U.normalize();
 
-        const std::array mixmatrix{
+        auto const mixmatrix = std::array{
             std::array{1.0f,  0.0f,  0.0f,  0.0f},
             std::array{0.0f,  U[0], -U[1],  U[2]},
             std::array{0.0f, -V[0],  V[1], -V[2]},
@@ -570,19 +580,19 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
         auto chanmap = std::span<const ChanPosMap>{};
         switch(mChannels)
         {
-        case FmtMono: chanmap = MonoMap; break;
-        case FmtSuperStereo:
-        case FmtStereo: chanmap = StereoMap; break;
-        case FmtRear: chanmap = RearMap; break;
-        case FmtQuad: chanmap = QuadMap; break;
-        case FmtX51: chanmap = X51Map; break;
-        case FmtX61: chanmap = X61Map; break;
-        case FmtX71: chanmap = X71Map; break;
-        case FmtBFormat2D:
-        case FmtBFormat3D:
-        case FmtUHJ2:
-        case FmtUHJ3:
-        case FmtUHJ4:
+        case FmtChannels::Mono: chanmap = MonoMap; break;
+        case FmtChannels::SuperStereo:
+        case FmtChannels::Stereo: chanmap = StereoMap; break;
+        case FmtChannels::Rear: chanmap = RearMap; break;
+        case FmtChannels::Quad: chanmap = QuadMap; break;
+        case FmtChannels::X51: chanmap = X51Map; break;
+        case FmtChannels::X61: chanmap = X61Map; break;
+        case FmtChannels::X71: chanmap = X71Map; break;
+        case FmtChannels::BFormat2D:
+        case FmtChannels::BFormat3D:
+        case FmtChannels::UHJ2:
+        case FmtChannels::UHJ3:
+        case FmtChannels::UHJ4:
             break;
         }
 
@@ -628,32 +638,32 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
 
             for(size_t i{0};i < chanmap.size();++i)
             {
-                if(chanmap[i].channel == LFE) continue;
+                if(chanmap[i].channel == Channel::LFE) continue;
                 const auto coeffs = CalcDirectionCoeffs(ScaleAzimuthFront(chanmap[i].pos), 0.0f);
                 ComputePanGains(target.Main, coeffs, gain, mChans[i].Target);
             }
         }
         else for(size_t i{0};i < chanmap.size();++i)
         {
-            if(chanmap[i].channel == LFE) continue;
+            if(chanmap[i].channel == Channel::LFE) continue;
             const auto coeffs = CalcDirectionCoeffs(chanmap[i].pos, 0.0f);
             ComputePanGains(target.Main, coeffs, gain, mChans[i].Target);
         }
     }
 }
 
-void ConvolutionState::process(const size_t samplesToDo,
+void ConvolutionState::process(const std::size_t samplesToDo,
     const std::span<const FloatBufferLine> samplesIn, const std::span<FloatBufferLine> samplesOut)
     noexcept NONBLOCKING
 {
     if(mNumConvolveSegs < 1) [[unlikely]]
         return;
 
-    size_t curseg{mCurrentSegment};
+    auto curseg = mCurrentSegment;
 
-    for(size_t base{0u};base < samplesToDo;)
+    for(std::size_t base{0u};base < samplesToDo;)
     {
-        const size_t todo{std::min(ConvolveUpdateSamples-mFifoPos, samplesToDo-base)};
+        const std::size_t todo{std::min(ConvolveUpdateSamples-mFifoPos, samplesToDo-base)};
 
         std::ranges::copy(samplesIn[0] | std::views::drop(base) | std::views::take(todo),
             (mInput | std::views::drop(ConvolveUpdateSamples+mFifoPos)).begin());
@@ -661,7 +671,7 @@ void ConvolutionState::process(const size_t samplesToDo,
         /* Apply the FIR for the newly retrieved input samples, and combine it
          * with the inverse FFT'd output samples.
          */
-        for(size_t c{0};c < mChans.size();++c)
+        for(std::size_t c{0};c < mChans.size();++c)
         {
             auto outspan = std::span{mChans[c].mBuffer}.subspan(base, todo);
             apply_fir(outspan, std::span{mInput}.subspan(1+mFifoPos), mFilter[c]);
@@ -686,11 +696,11 @@ void ConvolutionState::process(const size_t samplesToDo,
          * frequency bins to the FFT history.
          */
         mFft.transform(mInput.begin(), &mComplexData[curseg*ConvolveUpdateSize],
-            mFftWorkBuffer.begin(), PFFFT_FORWARD);
+            mFftWorkBuffer.begin(), pffft_direction::forward);
 
         auto filter = mComplexData.cbegin();
         std::advance(filter, mNumConvolveSegs*ConvolveUpdateSize);
-        for(size_t c{0};c < mChans.size();++c)
+        for(std::size_t c{0};c < mChans.size();++c)
         {
             /* Convolve each input segment with its IR filter counterpart
              * (aligned in time).
@@ -698,14 +708,14 @@ void ConvolutionState::process(const size_t samplesToDo,
             mFftBuffer.fill(0.0f);
             auto input = mComplexData.cbegin();
             std::advance(input, curseg*ConvolveUpdateSize);
-            for(size_t s{curseg};s < mNumConvolveSegs;++s)
+            for(std::size_t s{curseg};s < mNumConvolveSegs;++s)
             {
                 mFft.zconvolve_accumulate(input, filter, mFftBuffer.begin());
                 std::advance(input, ConvolveUpdateSize);
                 std::advance(filter, ConvolveUpdateSize);
             }
             input = mComplexData.cbegin();
-            for(size_t s{0};s < curseg;++s)
+            for(std::size_t s{0};s < curseg;++s)
             {
                 mFft.zconvolve_accumulate(input, filter, mFftBuffer.begin());
                 std::advance(input, ConvolveUpdateSize);
@@ -718,7 +728,7 @@ void ConvolutionState::process(const size_t samplesToDo,
              * subsequently saved for next time).
              */
             mFft.transform(mFftBuffer.begin(), mFftBuffer.begin(), mFftWorkBuffer.begin(),
-                PFFFT_BACKWARD);
+                pffft_direction::backward);
 
             /* The filter was attenuated, so the response is already scaled. */
             std::ranges::transform(mFftBuffer | std::views::take(ConvolveUpdateSamples),
@@ -738,7 +748,7 @@ void ConvolutionState::process(const size_t samplesToDo,
 }
 
 
-struct ConvolutionStateFactory final : public EffectStateFactory {
+struct ConvolutionStateFactory final : EffectStateFactory {
     al::intrusive_ptr<EffectState> create() override
     { return al::intrusive_ptr<EffectState>{new ConvolutionState{}}; }
 };

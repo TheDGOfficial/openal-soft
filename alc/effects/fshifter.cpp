@@ -23,10 +23,6 @@
 #include "alc/effects/base.h"
 #include "alcomplex.h"
 #include "core/bufferline.h"
-#include "core/filters/splitter.h"
-#include "core/mixer.h"
-#include "core/mixparams.hpp"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -36,7 +32,11 @@ import core.context;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.filters.splitter;
+import core.mixer;
 import core.mixer.defs;
+import core.mixparams;
+import intrusive_ptr;
 import numeric;
 import window.hann;
 import zudl;
@@ -59,8 +59,12 @@ import zudl;
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
+#include "core/filters/splitter.hpp"
 #include "core/mixer/defs.hpp"
+#include "core/mixer.hpp"
+#include "core/mixparams.hpp"
 #include "hann_window.hpp"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "zudl.hpp"
 #endif
@@ -379,7 +383,7 @@ void FshifterState::process(const size_t samplesToDo,
 }
 
 
-struct FshifterStateFactory final : public EffectStateFactory {
+struct FshifterStateFactory final : EffectStateFactory {
     al::intrusive_ptr<EffectState> create() override
     { return al::intrusive_ptr<EffectState>{new FshifterState{}}; }
 };

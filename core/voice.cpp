@@ -2,16 +2,11 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "core/storage_formats.h"
-#include "cpu_caps.h"
-#include "filters/biquad.h"
-#include "filters/nfc.h"
-#include "filters/splitter.h"
-#include "mixer.h"
-#include "mixer/hrtfdefs.h"
+#include "core/bufferline.h"
+#include "core/filters/biquad.h"
+#include "core/filters/nfc.h"
+#include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
-#include "resampler_limits.hpp"
-#include "uhjfilter.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -21,10 +16,17 @@ import core.ambi_utils;
 import core.async_event;
 import core.buffer_storage;
 import core.context;
+import core.cpu_caps;
+import core.devformat;
 import core.device;
+import core.filters.splitter;
 import core.fmt_traits;
 import core.logging;
+import core.mixer;
 import core.mixer.defs;
+import core.mixer.hrtfdefs;
+import core.storage_formats;
+import core.uhjfilter;
 import core.voice;
 import gsl;
 import numeric;
@@ -54,10 +56,17 @@ import zudl;
 #include "core/async_event.hpp"
 #include "core/buffer_storage.h"
 #include "core/context.h"
+#include "core/cpu_caps.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
+#include "core/filters/splitter.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"
+#include "core/mixer/hrtfdefs.hpp"
+#include "core/mixer.hpp"
+#include "core/storage_formats.hpp"
+#include "core/uhjfilter.hpp"
 #include "core/voice.h"
 #include "gsl/gsl"
 #include "numeric.hpp"
@@ -675,8 +684,9 @@ auto LoadResampledSamples(Voice &voice, Voice::State const vstate,
     /* UHJ2 and SuperStereo only have 2 buffer channels, but 3 mixing channels
      * (3rd channel is generated from decoding).
      */
-    auto const realChannels = (voice.mFmtChannels == FmtMono) ? 1_uz
-        : (voice.mFmtChannels == FmtUHJ2 || voice.mFmtChannels == FmtSuperStereo) ? 2_uz
+    auto const realChannels = (voice.mFmtChannels == FmtChannels::Mono) ? 1_uz
+        : (voice.mFmtChannels == FmtChannels::UHJ2
+            || voice.mFmtChannels == FmtChannels::SuperStereo) ? 2_uz
         : mixingSamples.size();
 
     for(auto const chan : std::views::iota(0_uz, realChannels))
@@ -1082,7 +1092,7 @@ void Voice::mix(State const vstate, ContextBase *const context, nanoseconds cons
      */
     auto samplePointers = std::array<std::span<float>, DeviceBase::MixerChannelsMax>{};
     auto const mixingSamples = std::span{samplePointers}
-        .first((mFmtChannels == FmtMono && !mDuplicateMono) ? 1_uz : mChans.size());
+        .first((mFmtChannels == FmtChannels::Mono && !mDuplicateMono) ? 1_uz : mChans.size());
     {
         auto const channelStep = (samplesToLoad+3u)&~3u;
         auto base = device.mSampleData.end() - mixingSamples.size()*channelStep;
@@ -1269,8 +1279,8 @@ void Voice::prepare(DeviceBase *device)
      * Even if storing really high order ambisonics, we only mix channels for
      * orders up to the device order. The rest are simply dropped.
      */
-    auto num_channels = (mFmtChannels == FmtMono) ? 2u
-        : (mFmtChannels == FmtUHJ2 || mFmtChannels == FmtSuperStereo) ? 3u
+    auto num_channels = (mFmtChannels == FmtChannels::Mono) ? 2u
+        : (mFmtChannels == FmtChannels::UHJ2 || mFmtChannels == FmtChannels::SuperStereo) ? 3u
         : ChannelsFromFmt(mFmtChannels, std::min(mAmbiOrder, device->mAmbiOrder));
     if(num_channels > device->MixerChannelsMax) [[unlikely]]
     {
@@ -1294,7 +1304,7 @@ void Voice::prepare(DeviceBase *device)
         using decoder_t = T::decoder_t;
         return {std::make_unique<decoder_t>(), unsigned{decoder_t::sInputPadding}};
     };
-    if(mFmtChannels == FmtSuperStereo)
+    if(mFmtChannels == FmtChannels::SuperStereo)
     {
         switch(UhjDecodeQuality)
         {
@@ -1333,7 +1343,8 @@ void Voice::prepare(DeviceBase *device)
     /* Make sure the sample history is cleared. */
     std::ranges::fill(mPrevSamples | std::views::join, 0.0f);
 
-    if(mFmtChannels == FmtUHJ2 && !std::holds_alternative<UhjPostProcess>(device->mPostProcess))
+    if(mFmtChannels == FmtChannels::UHJ2
+        && !std::holds_alternative<UhjPostProcess>(device->mPostProcess))
     {
         /* 2-channel UHJ needs different shelf filters. However, we can't just
          * use different shelf filters after mixing it, given any old speaker
