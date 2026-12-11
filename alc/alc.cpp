@@ -22,8 +22,6 @@
 #include "config_backends.h"
 #include "config_simd.h"
 
-#include "version.h"
-
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -32,7 +30,7 @@
 #include "core/filters/nfc.h"
 #include "core/mastering.h"
 #include "core/voice_change.h"
-#include "export_list.h"
+#include "funcalias_macros.hpp"
 #include "inprogext.h"
 
 #if ALSOFT_EAX
@@ -55,6 +53,8 @@ import alc.alconfig;
 import alc.alu;
 import alc.context;
 import alc.device;
+import alc.export_list;
+import alc.version_strings;
 import alstring;
 import atomic;
 import backends.base;
@@ -84,6 +84,7 @@ import gsl;
 import intrusive_ptr;
 import numeric;
 import opthelpers;
+import zstring_view;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -138,7 +139,10 @@ import eax.effect;
 #include "alc/backends/exception.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
+#include "alc/export_list.hpp"
+#include "alc/version_strings.hpp"
 #include "alformat.hpp"
+#include "alformatzsv.hpp"
 #include "alstring.h"
 #include "atomic.hpp"
 #include "core/ambidefs.h"
@@ -194,13 +198,8 @@ auto APIENTRY DllMain(HINSTANCE module, DWORD reason, LPVOID /*reserved*/) -> BO
 
 namespace {
 
-#if defined(__linux__) && !defined(AL_LIBTYPE_STATIC) && __has_cpp_attribute(gnu::alias)
-#define DefineAlcAlias(X) extern "C" DECL_HIDDEN [[gnu::alias(#X)]] decltype(X) X##_;
-#else
-#define DefineAlcAlias(X)
-#endif
-
 using namespace std::string_view_literals;
+using namespace al::zstring_view_literals;
 using std::chrono::seconds;
 using std::chrono::nanoseconds;
 
@@ -288,12 +287,12 @@ constinit auto BackendList = std::to_array<BackendInfo>({
 });
 
 
-[[nodiscard]] constexpr auto GetNoErrorString() noexcept { return "No Error"; }
-[[nodiscard]] constexpr auto GetInvalidDeviceString() noexcept { return "Invalid Device"; }
-[[nodiscard]] constexpr auto GetInvalidContextString() noexcept { return "Invalid Context"; }
-[[nodiscard]] constexpr auto GetInvalidEnumString() noexcept { return "Invalid Enum"; }
-[[nodiscard]] constexpr auto GetInvalidValueString() noexcept { return "Invalid Value"; }
-[[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept { return "Out of Memory"; }
+[[nodiscard]] constexpr auto GetNoErrorString() noexcept { return "No Error"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidDeviceString() noexcept { return "Invalid Device"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidContextString() noexcept { return "Invalid Context"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidEnumString() noexcept { return "Invalid Enum"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidValueString() noexcept { return "Invalid Value"_zsv; }
+[[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept { return "Out of Memory"_zsv; }
 
 [[nodiscard]] constexpr auto GetDefaultName() noexcept { return "OpenAL Soft\0"; }
 
@@ -329,7 +328,7 @@ constexpr auto DitherRNGSeed = 22222u;
 /************************************************
  * ALC information
  ************************************************/
-[[nodiscard]] constexpr auto GetNoDeviceExtString() noexcept -> gsl::czstring
+[[nodiscard]] constexpr auto GetNoDeviceExtString() noexcept -> al::zstring_view
 {
     return "ALC_ENUMERATE_ALL_EXT "
         "ALC_ENUMERATION_EXT "
@@ -340,9 +339,9 @@ constexpr auto DitherRNGSeed = 22222u;
         "ALC_SOFT_loopback "
         "ALC_SOFT_loopback_bformat "
         "ALC_SOFT_reopen_device "
-        "ALC_SOFT_system_events";
+        "ALC_SOFT_system_events"_zsv;
 }
-[[nodiscard]] constexpr auto GetExtensionString() noexcept -> gsl::czstring
+[[nodiscard]] constexpr auto GetExtensionString() noexcept -> al::zstring_view
 {
     return "ALC_ENUMERATE_ALL_EXT "
         "ALC_ENUMERATION_EXT "
@@ -362,13 +361,13 @@ constexpr auto DitherRNGSeed = 22222u;
         "ALC_SOFT_pause_device "
         "ALC_SOFT_reopen_device "
         "ALC_SOFT_system_events "
-        "ALC_SOFTX_auxiliary_slot_request";
+        "ALC_SOFTX_auxiliary_slot_request"_zsv;
 }
 
 /* Returns the above NoDeviceExt string as an array of string_views. */
 [[nodiscard]] consteval auto GetNoDeviceExtArray() noexcept
 {
-    constexpr auto extlist = std::string_view{GetNoDeviceExtString()};
+    constexpr auto extlist = GetNoDeviceExtString();
     auto ret = std::array<std::string_view, std::ranges::count(extlist, ' ')+1>{};
     std::ranges::transform(extlist | std::views::split(' '), ret.begin(),
         [](std::ranges::contiguous_range auto&& namerange) -> std::string_view
@@ -378,7 +377,7 @@ constexpr auto DitherRNGSeed = 22222u;
 /* Returns the above Extension string as an array of string_views. */
 [[nodiscard]] consteval auto GetExtensionArray() noexcept
 {
-    constexpr auto extlist = std::string_view{GetExtensionString()};
+    constexpr auto extlist = GetExtensionString();
     auto ret = std::array<std::string_view, std::ranges::count(extlist, ' ')+1>{};
     std::ranges::transform(extlist | std::views::split(' '), ret.begin(),
         [](std::ranges::contiguous_range auto&& namerange) -> std::string_view
@@ -416,13 +415,22 @@ void alc_initconfig()
 {
     if(const auto loglevel = al::getenv("ALSOFT_LOGLEVEL"))
     {
-        const auto lvl = strtol(loglevel->c_str(), nullptr, 0);
-        if(lvl >= al::to_underlying(LogLevel::Trace))
-            gLogLevel = LogLevel::Trace;
-        else if(lvl <= al::to_underlying(LogLevel::Disable))
-            gLogLevel = LogLevel::Disable;
-        else
-            gLogLevel = gsl::narrow_cast<LogLevel>(lvl);
+        try {
+            auto endpos = std::size_t{};
+            auto const lvl = std::stoi(*loglevel, &endpos);
+            if(endpos < loglevel->size())
+                ERR("Excess characters in ALSOFT_LOGLEVEL: \"{}\"",
+                    std::string_view{*loglevel}.substr(endpos));
+            else if(lvl >= al::to_underlying(LogLevel::Trace))
+                gLogLevel = LogLevel::Trace;
+            else if(lvl <= al::to_underlying(LogLevel::Disable))
+                gLogLevel = LogLevel::Disable;
+            else
+                gLogLevel = gsl::narrow_cast<LogLevel>(lvl);
+        }
+        catch(std::exception& e) {
+            ERR("Caught exception parsing ALSOFT_LOGLEVEL: {}", e.what());
+        }
     }
 
 #ifdef _WIN32
@@ -433,9 +441,8 @@ void alc_initconfig()
         al_open_logfile(al::char_as_u8(*logfile));
 #endif
 
-    TRACE("Initializing library v{}-{} {}", ALSOFT_VERSION,
-        std::string_view{ALSOFT_GIT_COMMIT_HASH}.empty() ? "unknown" : ALSOFT_GIT_COMMIT_HASH,
-        std::string_view{ALSOFT_GIT_BRANCH}.empty() ? "unknown" : ALSOFT_GIT_BRANCH);
+    TRACE("Initializing library v{}-{} {}", GetBuildVersionString(), GetBuildCommitHashString(),
+        GetBuildBranchString());
     TRACE("{}", fmt::format("Supported backends: {}",
         fmt::join(BackendList | std::views::transform(&BackendInfo::name), ", ")));
 
@@ -2076,7 +2083,7 @@ ALC_API ALCenum ALC_APIENTRY alcGetError(ALCdevice *device) noexcept
         return al::Device::sLastGlobalError.exchange(ALC_NO_ERROR);
     }
 }
-DefineAlcAlias(alcGetError)
+DefineFuncAlias(alcGetError)
 
 
 ALC_API void ALC_APIENTRY alcSuspendContext(ALCcontext *context) noexcept
@@ -2097,7 +2104,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcSuspendContext)
+DefineFuncAlias(alcSuspendContext)
 
 ALC_API void ALC_APIENTRY alcProcessContext(ALCcontext *context) noexcept
 try {
@@ -2117,19 +2124,19 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcProcessContext)
+DefineFuncAlias(alcProcessContext)
 
 
 ALC_API auto ALC_APIENTRY alcGetString(ALCdevice *Device, ALCenum param) noexcept -> const ALCchar*
 try {
     switch(param)
     {
-    case ALC_NO_ERROR: return GetNoErrorString();
-    case ALC_INVALID_ENUM: return GetInvalidEnumString();
-    case ALC_INVALID_VALUE: return GetInvalidValueString();
-    case ALC_INVALID_DEVICE: return GetInvalidDeviceString();
-    case ALC_INVALID_CONTEXT: return GetInvalidContextString();
-    case ALC_OUT_OF_MEMORY: return GetOutOfMemoryString();
+    case ALC_NO_ERROR: return GetNoErrorString().c_str();
+    case ALC_INVALID_ENUM: return GetInvalidEnumString().c_str();
+    case ALC_INVALID_VALUE: return GetInvalidValueString().c_str();
+    case ALC_INVALID_DEVICE: return GetInvalidDeviceString().c_str();
+    case ALC_INVALID_CONTEXT: return GetInvalidContextString().c_str();
+    case ALC_OUT_OF_MEMORY: return GetOutOfMemoryString().c_str();
 
     case ALC_DEVICE_SPECIFIER:
         return GetDefaultName();
@@ -2200,8 +2207,8 @@ try {
 
     case ALC_EXTENSIONS:
         if(!Device)
-            return GetNoDeviceExtString();
-        return GetExtensionString();
+            return GetNoDeviceExtString().c_str();
+        return GetExtensionString().c_str();
 
     case ALC_HRTF_SPECIFIER_SOFT:
         {
@@ -2222,7 +2229,7 @@ try {
 catch(al::base_exception&) {
     return nullptr;
 }
-DefineAlcAlias(alcGetString)
+DefineFuncAlias(alcGetString)
 
 namespace {
 
@@ -2581,7 +2588,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcGetIntegerv)
+DefineFuncAlias(alcGetIntegerv)
 
 ALC_API void ALC_APIENTRY alcGetInteger64vSOFT(ALCdevice *device, ALCenum pname, ALCsizei size,
     ALCint64SOFT *values) noexcept
@@ -2746,7 +2753,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcGetInteger64vSOFT)
+DefineFuncAlias(alcGetInteger64vSOFT)
 
 
 ALC_API auto ALC_APIENTRY alcIsExtensionPresent(ALCdevice *device, const ALCchar *extName) noexcept
@@ -2773,13 +2780,13 @@ try {
 catch(al::base_exception&) {
     return ALC_FALSE;
 }
-DefineAlcAlias(alcIsExtensionPresent)
+DefineFuncAlias(alcIsExtensionPresent)
 
 
 auto ALC_APIENTRY alcGetProcAddress2(ALCdevice *device, const ALCchar *funcName) noexcept
     -> ALCvoid*
 { return alcGetProcAddress(device, funcName); }
-DefineAlcAlias(alcGetProcAddress2)
+DefineFuncAlias(alcGetProcAddress2)
 
 ALC_API auto ALC_APIENTRY alcGetProcAddress(ALCdevice *device, const ALCchar *funcName) noexcept
     -> ALCvoid*
@@ -2809,7 +2816,7 @@ try {
 catch(al::base_exception&) {
     return nullptr;
 }
-DefineAlcAlias(alcGetProcAddress)
+DefineFuncAlias(alcGetProcAddress)
 
 
 ALC_API auto ALC_APIENTRY alcGetEnumValue(ALCdevice *device, const ALCchar *enumName) noexcept
@@ -2839,7 +2846,7 @@ try {
 catch(al::base_exception&) {
     return 0;
 }
-DefineAlcAlias(alcGetEnumValue)
+DefineFuncAlias(alcGetEnumValue)
 
 
 ALC_API auto ALC_APIENTRY alcCreateContext(ALCdevice *device, const ALCint *attrList) noexcept
@@ -2952,7 +2959,7 @@ catch(std::exception &e) {
     ERR("Caught exception in {}: {}", std::source_location::current().function_name(), e.what());
     return nullptr;
 }
-DefineAlcAlias(alcCreateContext)
+DefineFuncAlias(alcCreateContext)
 
 ALC_API void ALC_APIENTRY alcDestroyContext(ALCcontext *context) noexcept
 {
@@ -2986,7 +2993,7 @@ ALC_API void ALC_APIENTRY alcDestroyContext(ALCcontext *context) noexcept
         device.mDeviceState = DeviceState::Configured;
     }
 }
-DefineAlcAlias(alcDestroyContext)
+DefineFuncAlias(alcDestroyContext)
 
 
 ALC_API auto ALC_APIENTRY alcGetCurrentContext() noexcept -> ALCcontext*
@@ -2995,12 +3002,12 @@ ALC_API auto ALC_APIENTRY alcGetCurrentContext() noexcept -> ALCcontext*
     if(!Context) Context = al::Context::sGlobalContext.load();
     return Context;
 }
-DefineAlcAlias(alcGetCurrentContext)
+DefineFuncAlias(alcGetCurrentContext)
 
 /** Returns the currently active thread-local context. */
 ALC_API auto ALC_APIENTRY alcGetThreadContext() noexcept -> ALCcontext*
 { return al::Context::getThreadContext(); }
-DefineAlcAlias(alcGetThreadContext)
+DefineFuncAlias(alcGetThreadContext)
 
 ALC_API auto ALC_APIENTRY alcMakeContextCurrent(ALCcontext *context) noexcept -> ALCboolean
 try {
@@ -3031,7 +3038,7 @@ try {
 catch(al::base_exception&) {
     return ALC_FALSE;
 }
-DefineAlcAlias(alcMakeContextCurrent)
+DefineFuncAlias(alcMakeContextCurrent)
 
 /** Makes the given context the active context for the current thread. */
 ALC_API auto ALC_APIENTRY alcSetThreadContext(ALCcontext *context) noexcept -> ALCboolean
@@ -3048,7 +3055,7 @@ try {
 catch(al::base_exception&) {
     return ALC_FALSE;
 }
-DefineAlcAlias(alcSetThreadContext)
+DefineFuncAlias(alcSetThreadContext)
 
 
 ALC_API auto ALC_APIENTRY alcGetContextsDevice(ALCcontext *Context) noexcept -> ALCdevice*
@@ -3058,7 +3065,7 @@ try {
 catch(al::base_exception&) {
     return nullptr;
 }
-DefineAlcAlias(alcGetContextsDevice)
+DefineFuncAlias(alcGetContextsDevice)
 
 
 ALC_API auto ALC_APIENTRY alcOpenDevice(const ALCchar *deviceName) noexcept -> ALCdevice*
@@ -3071,7 +3078,7 @@ try {
         return nullptr;
     }
 
-    auto devname = std::string_view{deviceName ? deviceName : ""};
+    auto devname = deviceName ? std::string_view{deviceName} : std::string_view{};
     if(!devname.empty())
     {
         TRACE("Opening playback device \"{}\"", devname);
@@ -3094,9 +3101,11 @@ try {
             devname = {};
         else
         {
-            constexpr auto prefix = GetDevicePrefix();
-            if(!prefix.empty() && devname.size() > prefix.size() && devname.starts_with(prefix))
-                devname = devname.substr(prefix.size());
+            if constexpr(constexpr auto prefix = GetDevicePrefix(); not prefix.empty())
+            {
+                if(devname.size() > prefix.size() && devname.starts_with(prefix))
+                    devname = devname.substr(prefix.size());
+            }
         }
     }
     else
@@ -3177,7 +3186,7 @@ catch(std::exception &e) {
     ERR("Caught exception in {}: {}", std::source_location::current().function_name(), e.what());
     return nullptr;
 }
-DefineAlcAlias(alcOpenDevice)
+DefineFuncAlias(alcOpenDevice)
 
 ALC_API auto ALC_APIENTRY alcCloseDevice(ALCdevice *device) noexcept -> ALCboolean
 {
@@ -3234,7 +3243,7 @@ ALC_API auto ALC_APIENTRY alcCloseDevice(ALCdevice *device) noexcept -> ALCboole
 
     return ALC_TRUE;
 }
-DefineAlcAlias(alcCloseDevice)
+DefineFuncAlias(alcCloseDevice)
 
 
 /************************************************
@@ -3265,9 +3274,11 @@ try {
             devname = {};
         else
         {
-            constexpr auto prefix = GetDevicePrefix();
-            if(!prefix.empty() && devname.size() > prefix.size() && devname.starts_with(prefix))
-                devname = devname.substr(prefix.size());
+            if constexpr(constexpr auto prefix = GetDevicePrefix(); not prefix.empty())
+            {
+                if(devname.size() > prefix.size() && devname.starts_with(prefix))
+                    devname = devname.substr(prefix.size());
+            }
         }
     }
     else
@@ -3330,7 +3341,7 @@ catch(std::exception &e) {
     ERR("Caught exception in {}: {}", std::source_location::current().function_name(), e.what());
     return nullptr;
 }
-DefineAlcAlias(alcCaptureOpenDevice)
+DefineFuncAlias(alcCaptureOpenDevice)
 
 ALC_API auto ALC_APIENTRY alcCaptureCloseDevice(ALCdevice *device) noexcept -> ALCboolean
 {
@@ -3363,7 +3374,7 @@ ALC_API auto ALC_APIENTRY alcCaptureCloseDevice(ALCdevice *device) noexcept -> A
 
     return ALC_TRUE;
 }
-DefineAlcAlias(alcCaptureCloseDevice)
+DefineFuncAlias(alcCaptureCloseDevice)
 
 ALC_API void ALC_APIENTRY alcCaptureStart(ALCdevice *device) noexcept
 try {
@@ -3394,7 +3405,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcCaptureStart)
+DefineFuncAlias(alcCaptureStart)
 
 ALC_API void ALC_APIENTRY alcCaptureStop(ALCdevice *device) noexcept
 try {
@@ -3413,7 +3424,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcCaptureStop)
+DefineFuncAlias(alcCaptureStop)
 
 ALC_API void ALC_APIENTRY alcCaptureSamples(ALCdevice *device, ALCvoid *buffer, ALCsizei samples)
     noexcept
@@ -3448,7 +3459,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcCaptureSamples)
+DefineFuncAlias(alcCaptureSamples)
 
 
 /************************************************
@@ -3524,7 +3535,7 @@ catch(std::exception &e) {
     ERR("Caught exception in {}: {}", std::source_location::current().function_name(), e.what());
     return nullptr;
 }
-DefineAlcAlias(alcLoopbackOpenDeviceSOFT)
+DefineFuncAlias(alcLoopbackOpenDeviceSOFT)
 
 /**
  * Determines if the loopback device supports the given format for rendering.
@@ -3549,7 +3560,7 @@ try {
 catch(al::base_exception&) {
     return ALC_FALSE;
 }
-DefineAlcAlias(alcIsRenderFormatSupportedSOFT)
+DefineFuncAlias(alcIsRenderFormatSupportedSOFT)
 
 /**
  * Renders some samples into a buffer, using the format last set by the
@@ -3577,7 +3588,7 @@ ALC_API void ALC_APIENTRY alcRenderSamplesSOFT(ALCdevice *device, ALCvoid *buffe
         return dev->setError(ALC_INVALID_VALUE);
     dev->renderSamples(buffer, gsl::narrow_cast<ALCuint>(samples), dev->channelsFromFmt());
 }
-DefineAlcAlias(alcRenderSamplesSOFT)
+DefineFuncAlias(alcRenderSamplesSOFT)
 
 
 /************************************************
@@ -3603,7 +3614,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcDevicePauseSOFT)
+DefineFuncAlias(alcDevicePauseSOFT)
 
 /** Resume the DSP to restart audio processing. */
 ALC_API void ALC_APIENTRY alcDeviceResumeSOFT(ALCdevice *device) noexcept
@@ -3651,7 +3662,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-DefineAlcAlias(alcDeviceResumeSOFT)
+DefineFuncAlias(alcDeviceResumeSOFT)
 
 
 /************************************************
@@ -3682,7 +3693,7 @@ try {
 catch(al::base_exception&) {
     return nullptr;
 }
-DefineAlcAlias(alcGetStringiSOFT)
+DefineFuncAlias(alcGetStringiSOFT)
 
 /** Resets the given device output, using the specified attribute list. */
 ALC_API auto ALC_APIENTRY alcResetDeviceSOFT(ALCdevice *device, const ALCint *attribs) noexcept
@@ -3712,7 +3723,7 @@ try {
 catch(al::base_exception&) {
     return ALC_FALSE;
 }
-DefineAlcAlias(alcResetDeviceSOFT)
+DefineFuncAlias(alcResetDeviceSOFT)
 
 
 /************************************************
@@ -3739,9 +3750,11 @@ try {
             devname = {};
         else
         {
-            constexpr auto prefix = GetDevicePrefix();
-            if(!prefix.empty() && devname.size() > prefix.size() && devname.starts_with(prefix))
-                devname = devname.substr(prefix.size());
+            if constexpr(constexpr auto prefix = GetDevicePrefix(); not prefix.empty())
+            {
+                if(devname.size() > prefix.size() && devname.starts_with(prefix))
+                    devname = devname.substr(prefix.size());
+            }
         }
     }
 
@@ -3836,4 +3849,4 @@ catch(std::exception &e) {
     ERR("Caught exception in {}: {}", std::source_location::current().function_name(), e.what());
     return ALC_FALSE;
 }
-DefineAlcAlias(alcReopenDeviceSOFT)
+DefineFuncAlias(alcReopenDeviceSOFT)

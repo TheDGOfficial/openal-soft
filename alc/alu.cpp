@@ -23,12 +23,10 @@
 
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
-#include "core/filters/biquad.h"
 #include "core/filters/nfc.h"
 #include "core/mastering.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
-#include "vecmat.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -50,6 +48,7 @@ import core.devformat;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.filters.biquad;
 import core.fpu_ctrl;
 import core.front_stablizer;
 import core.hrtf;
@@ -66,6 +65,7 @@ import format;
 import gsl;
 import numeric;
 import opthelpers;
+import vecmat;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -108,6 +108,7 @@ import zudl;
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
+#include "core/filters/biquad.hpp"
 #include "core/fpu_ctrl.hpp"
 #include "core/front_stablizer.hpp"
 #include "core/hrtf.hpp"
@@ -123,6 +124,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "vecmat.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -426,10 +428,10 @@ void DeviceBase::Process(StablizerPostProcess const &proc, std::size_t const Sam
      * is panned 1/3rd toward center and the high-frequency signal is panned
      * 1/4th toward center. These values can be tweaked.
      */
-    auto const mid_lf = std::cos(1.0f/3.0f * (std::numbers::pi_v<float>*0.5f));
-    auto const mid_hf = std::cos(1.0f/4.0f * (std::numbers::pi_v<float>*0.5f));
-    auto const center_lf = std::sin(1.0f/3.0f * (std::numbers::pi_v<float>*0.5f));
-    auto const center_hf = std::sin(1.0f/4.0f * (std::numbers::pi_v<float>*0.5f));
+    auto constexpr mid_lf = gsl::narrow_cast<float>(ce::cos(1.0/3.0 * (std::numbers::pi*0.5)));
+    auto constexpr mid_hf = gsl::narrow_cast<float>(ce::cos(1.0/4.0 * (std::numbers::pi*0.5)));
+    auto constexpr center_lf = gsl::narrow_cast<float>(ce::sin(1.0/3.0 * (std::numbers::pi*0.5)));
+    auto constexpr center_hf = gsl::narrow_cast<float>(ce::sin(1.0/4.0 * (std::numbers::pi*0.5)));
     auto const centerout = std::span{RealOut.Buffer[cidx]}.first(SamplesToDo);
     for(auto i = 0_uz;i < SamplesToDo;++i)
     {
@@ -2258,7 +2260,7 @@ void ProcessContexts(DeviceBase const *const device, unsigned const SamplesToDo)
         {
             if(auto const vstate = voice->mPlayState.load(std::memory_order_acquire);
                 vstate != Voice::Stopped && vstate != Voice::Pending)
-                voice->mix(vstate, ctx, curtime, SamplesToDo);
+                voice->mix(vstate, *ctx, curtime, SamplesToDo);
         });
 
         /* Process effects. */

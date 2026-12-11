@@ -3,7 +3,6 @@
 #include "config_simd.h"
 
 #include "core/bufferline.h"
-#include "core/filters/biquad.h"
 #include "core/filters/nfc.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
@@ -19,6 +18,7 @@ import core.context;
 import core.cpu_caps;
 import core.devformat;
 import core.device;
+import core.filters.biquad;
 import core.filters.splitter;
 import core.fmt_traits;
 import core.logging;
@@ -59,6 +59,7 @@ import zudl;
 #include "core/cpu_caps.hpp"
 #include "core/devformat.hpp"
 #include "core/device.h"
+#include "core/filters/biquad.hpp"
 #include "core/filters/splitter.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
@@ -274,21 +275,21 @@ constexpr auto MSADPCMAdaptionCoeff = std::array{
 };
 
 
-void SendSourceStoppedEvent(ContextBase const *const context, unsigned const id)
+void SendSourceStoppedEvent(ContextBase const& context, unsigned const id)
 {
-    auto *const ring = context->mAsyncEvents.get();
-    auto const evt_vec = ring->getWriteVector();
+    auto& ring = *context.mAsyncEvents;
+    auto const evt_vec = ring.getWriteVector();
     if(evt_vec[0].empty()) return;
 
     auto &evt = InitAsyncEvent<AsyncSourceStateEvent>(evt_vec[0].front());
     evt.mId = id;
     evt.mState = AsyncSrcState::Stop;
 
-    ring->writeAdvance(1);
+    ring.writeAdvance(1);
 }
 
 
-auto DoFilters(BiquadInterpFilter &lpfilter, BiquadInterpFilter &hpfilter,
+auto DoFilters(BiquadInterpFilter& lpfilter, BiquadInterpFilter& hpfilter,
     std::span<float, BufferLineSize> const dst LIFETIMEBOUND,
     std::span<float const> const src LIFETIMEBOUND, bool const active) -> std::span<float const>
 {
@@ -1021,12 +1022,12 @@ auto DoMix(Voice &voice, Voice::State const vstate, unsigned const numSends, uns
 
 } // namespace
 
-void Voice::mix(State const vstate, ContextBase *const context, nanoseconds const deviceTime,
+void Voice::mix(State const vstate, ContextBase& context, nanoseconds const deviceTime,
     unsigned const samplesToDo) noexcept NONBLOCKING
 {
     ASSUME(samplesToDo > 0);
 
-    auto &device = context->mDevice;
+    auto& device = context.mDevice;
     auto const numSends = device.NumAuxSends;
 
     /* Get voice info */
@@ -1244,16 +1245,16 @@ void Voice::mix(State const vstate, ContextBase *const context, nanoseconds cons
     }
 
     /* Send any events now, after the position/buffer info was updated. */
-    auto const enabledevt = context->mEnabledEvts.load(std::memory_order_acquire);
+    auto const enabledevt = context.mEnabledEvts.load(std::memory_order_acquire);
     if(buffers_done > 0 && enabledevt.test(AsyncEnableBits::BufferCompleted))
     {
-        auto *ring = context->mAsyncEvents.get();
-        if(auto const evt_vec = ring->getWriteVector(); !evt_vec[0].empty())
+        auto& ring = *context.mAsyncEvents;
+        if(auto const evt_vec = ring.getWriteVector(); !evt_vec[0].empty())
         {
-            auto &evt = InitAsyncEvent<AsyncBufferCompleteEvent>(evt_vec[0].front());
+            auto& evt = InitAsyncEvent<AsyncBufferCompleteEvent>(evt_vec[0].front());
             evt.mId = sourceID;
             evt.mCount = buffers_done;
-            ring->writeAdvance(1);
+            ring.writeAdvance(1);
         }
     }
 

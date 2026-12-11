@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include "core/voice_change.h"
-#include "vecmat.h"
 
 #if ALSOFT_EAX
 #include "al/eax/api.h"
@@ -36,6 +35,7 @@ import intrusive_ptr;
 import numeric;
 import opthelpers;
 import ringbuffer;
+import vecmat;
 import zudl;
 
 #else
@@ -74,6 +74,7 @@ import zudl;
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "ringbuffer.hpp"
+#include "vecmat.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -325,9 +326,7 @@ void Context::applyAllUpdates()
      * updating to finish, before providing updates.
      */
     mHoldUpdates.store(true, std::memory_order_release);
-    while((mUpdateCount.load(std::memory_order_acquire)&1) != 0) {
-        /* busy-wait */
-    }
+    waitForCurrentUpdate();
 
 #if ALSOFT_EAX
     if(mEaxNeedsCommit)
