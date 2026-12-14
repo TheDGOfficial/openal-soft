@@ -20,10 +20,6 @@
 
 #include "config.h"
 
-#include <charconv>
-
-#include "core/filters/nfc.h"
-
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 seems to have an issue when trying to use the StereoEncoding
  * enum in an optional when it's defined through the module. Including the
@@ -46,6 +42,7 @@ import core.bformatdec;
 import core.bs2b;
 import core.devformat;
 import core.effectslot;
+import core.filters.nfc;
 import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
@@ -64,6 +61,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -91,6 +89,7 @@ import zudl;
 #include "core/bs2b.hpp"
 #include "core/devformat.hpp"
 #include "core/effectslot.h"
+#include "core/filters/nfc.hpp"
 #include "core/front_stablizer.hpp"
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"

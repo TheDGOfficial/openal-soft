@@ -894,7 +894,7 @@ set(CORE_HDRS
     core/effectslot.h
     core/encoderbase.hpp
     core/filters/biquad.hpp
-    core/filters/nfc.h
+    core/filters/nfc.hpp
     core/filters/splitter.hpp
     core/fmt_traits.hpp
     core/fpu_ctrl.hpp
@@ -902,7 +902,7 @@ set(CORE_HDRS
     core/hrtf.hpp
     core/hrtf_loader.hpp
     core/hrtf_resource.hpp
-    core/mastering.h
+    core/mastering.hpp
     core/mixer.hpp
     core/mixparams.hpp
     core/resampler_limits.hpp
@@ -932,6 +932,7 @@ if(HAVE_CXXMODULES)
         core/effectslot.cppm
         core/except.cppm
         core/filters/biquad.cppm
+        core/filters/nfc.cppm
         core/filters/splitter.cppm
         core/fmt_traits.cppm
         core/fpu_ctrl.cppm
@@ -940,6 +941,7 @@ if(HAVE_CXXMODULES)
         core/hrtf.cppm
         core/hrtfstore.cppm
         core/logging.cppm
+        core/mastering.cppm
         core/mixer.cppm
         core/mixparams.cppm
         core/storage_formats.cppm

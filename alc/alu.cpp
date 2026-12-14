@@ -23,8 +23,6 @@
 
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
-#include "core/filters/nfc.h"
-#include "core/mastering.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
 
@@ -49,10 +47,12 @@ import core.device;
 import core.effects.base;
 import core.effectslot;
 import core.filters.biquad;
+import core.filters.nfc;
 import core.fpu_ctrl;
 import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
+import core.mastering;
 import core.mixer;
 import core.mixer.defs;
 import core.mixer.hrtfdefs;
@@ -68,6 +68,7 @@ import opthelpers;
 import vecmat;
 import zudl;
 #include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -109,10 +110,12 @@ import zudl;
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/filters/biquad.hpp"
+#include "core/filters/nfc.hpp"
 #include "core/fpu_ctrl.hpp"
 #include "core/front_stablizer.hpp"
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
+#include "core/mastering.hpp"
 #include "core/mixer/defs.hpp"
 #include "core/mixer/hrtfdefs.hpp"
 #include "core/mixer.hpp"
@@ -138,14 +141,15 @@ using namespace std::string_view_literals;
 
 [[nodiscard]]
 auto InitConeScale() noexcept -> float
-{
+try {
     auto ret = 1.0f;
-    if(auto const optval = al::getenv("__ALSOFT_HALF_ANGLE_CONES"))
-    {
-        if(al::ci_equal(*optval, "true"sv) or strtol(optval->c_str(), nullptr, 0) == 1)
-            ret *= 0.5f;
-    }
+    if(auto const optval = al::getenv("__ALSOFT_HALF_ANGLE_CONES");
+        optval and (al::ci_equal(*optval, "true"sv) or std::stoi(*optval) == 1))
+        ret *= 0.5f;
     return ret;
+}
+catch(...) {
+    return 1.0f;
 }
 /* Cone scalar */
 auto const ConeScale = InitConeScale();
