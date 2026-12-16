@@ -44,6 +44,7 @@
 #include "alc/device.h"
 #endif
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -76,17 +77,12 @@ import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
 import core.voice;
-import envutils;
 import flexarray;
 import fmtlib;
-import format;
 import gsl;
 import intrusive_ptr;
-import numeric;
 import opthelpers;
-import zstring_view;
-import zudl;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #if ALSOFT_EAX
 import eax.effect;
@@ -2255,7 +2251,7 @@ auto GetClockLatency(DeviceBase const *const device, BackendBase *const backend)
 auto GetIntegerv(al::Device *const device, ALCenum const param, std::span<ALCint> const values)
     -> std::size_t
 {
-    Expects(!values.empty());
+    assert_check(!values.empty());
 
     if(!device)
     {
@@ -2323,7 +2319,7 @@ auto GetIntegerv(al::Device *const device, ALCenum const param, std::span<ALCint
                 values[i++] = ALC_CONNECTED;
                 values[i++] = device->Connected.load(std::memory_order_relaxed);
                 values[i++] = 0;
-                Ensures(i == MaxCaptureAttributes);
+                assert_check(i == MaxCaptureAttributes);
                 return i;
             }
             device->setError(ALC_INVALID_VALUE);
@@ -2435,7 +2431,7 @@ auto GetIntegerv(al::Device *const device, ALCenum const param, std::span<ALCint
             values[i++] = gsl::narrow_cast<ALCint>(device->AuxiliaryEffectSlotMax);
 
             values[i++] = 0;
-            Ensures(i == NumAttrsForDevice());
+            assert_check(i == NumAttrsForDevice());
             return i;
         }
         device->setError(ALC_INVALID_VALUE);
@@ -2715,7 +2711,7 @@ try {
             valuespan[i++] = dev->AuxiliaryEffectSlotMax;
 
             valuespan[i++] = 0;
-            Ensures(i == NumAttrsForDevice());
+            assert_check(i == NumAttrsForDevice());
         }
         break;
 
