@@ -57,7 +57,6 @@ import core.fpu_ctrl;
 import core.logging;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 
 #else
 
@@ -273,7 +272,7 @@ void AddActiveEffectSlots(std::span<gsl::not_null<al::EffectSlot*> const> const 
      * removed.
      */
     std::ranges::sort(*newarray | std::views::take(newcount));
-    if(const auto removed = std::ranges::unique(*newarray | std::views::take(newcount)).size())
+    if(const auto removed = std::ranges::unique(std::span{*newarray}.first(newcount)).size())
         [[unlikely]]
     {
         newcount -= removed;

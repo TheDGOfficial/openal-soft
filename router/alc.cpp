@@ -2,15 +2,24 @@
 #include "config.h"
 
 #if HAVE_CXXMODULES
+/* HACK: MSVC 19.44.35219.0 seems to have an internal compiler error later when
+ * instantiating some templates for ranges, when those templates are defined
+ * through the common.std module. Try to work around it by including the header
+ * directly first.
+ */
+#if defined(_MSC_VER) && _MSC_VER < 1952
+#include <ranges>
+#endif
+
 import common.std;
+import common.stdext;
 import openal;
 #include "openal_apientry.h"
 
 import alsoft.router;
 import alstring;
 import gsl;
-import opthelpers;
-import zudl;
+import zstring_view;
 
 #else
 
@@ -33,6 +42,7 @@ import zudl;
 #include "gsl/gsl"
 #include "opthelpers.hpp"
 #include "router.h"
+#include "zstring_view.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -315,15 +325,16 @@ constexpr auto alcEnumerations = std::array{
 [[nodiscard]] constexpr auto GetInvalidEnumString() noexcept -> gsl::czstring { return "Invalid Enum"; }
 [[nodiscard]] constexpr auto GetInvalidValueString() noexcept -> gsl::czstring { return "Invalid Value"; }
 [[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept -> gsl::czstring { return "Out of Memory"; }
-[[nodiscard]] constexpr auto GetExtensionString() noexcept -> gsl::czstring
+[[nodiscard]] constexpr auto GetExtensionString() noexcept -> al::zstring_view
 {
+    using namespace al::zstring_view_literals;
     return "ALC_ENUMERATE_ALL_EXT ALC_ENUMERATION_EXT ALC_EXT_CAPTURE "
-        "ALC_EXT_thread_local_context ALC_SOFT_loopback";
+        "ALC_EXT_thread_local_context ALC_SOFT_loopback"_zsv;
 }
 
 [[nodiscard]] consteval auto GetExtensionArray() noexcept
 {
-    constexpr auto extlist = std::string_view{GetExtensionString()};
+    constexpr auto extlist = GetExtensionString();
     auto ret = std::array<std::string_view, std::ranges::count(extlist, ' ')+1>{};
     std::ranges::transform(extlist | std::views::split(' '), ret.begin(),
         [](auto&& namerange) { return std::string_view{namerange.begin(), namerange.end()}; });
@@ -814,7 +825,7 @@ ALC_API auto ALC_APIENTRY alcGetString(ALCdevice *const device, ALCenum const pa
     case ALC_INVALID_DEVICE: return GetInvalidDeviceString();
     case ALC_INVALID_CONTEXT: return GetInvalidContextString();
     case ALC_OUT_OF_MEMORY: return GetOutOfMemoryString();
-    case ALC_EXTENSIONS: return GetExtensionString();
+    case ALC_EXTENSIONS: return GetExtensionString().c_str();
 
     case ALC_DEVICE_SPECIFIER:
     {

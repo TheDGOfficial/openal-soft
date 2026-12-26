@@ -53,7 +53,6 @@ import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else
@@ -517,12 +516,13 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
                     idx = std::numeric_limits<unsigned>::max();
             }
 
-            if(idx >= al::countof<Channel>() - unsigned{al::to_underlying(Channel::Aux0)})
-            {
+            try {
+                ch = ChannelAuxIndex(idx);
+            }
+            catch(std::out_of_range&) {
                 ERR("AmbDec speaker label \"{}\" not recognized", speaker.Name);
                 continue;
             }
-            ch = static_cast<Channel>(unsigned{al::to_underlying(Channel::Aux0)} + idx);
         }
 
         decoder.mChannels[chan_count] = ch;

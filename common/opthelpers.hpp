@@ -3,7 +3,7 @@
 
 #include <concepts>
 #include <functional>
-#include <limits>
+#include <source_location>
 #include <type_traits>
 #if defined(_WIN32)
 #include <crtdbg.h>
@@ -24,25 +24,6 @@ concept dependent_false_v = false;
 template<typename T> requires(std::is_enum_v<T>) [[nodiscard]] constexpr
 auto to_underlying(T const& e) noexcept -> std::underlying_type_t<T>
 { return static_cast<std::underlying_type_t<T>>(e); }
-
-template<typename T> requires(std::is_enum_v<T>) [[nodiscard]] consteval
-auto countof() noexcept -> std::size_t
-{
-    if constexpr(requires { T::Max; })
-    {
-        static_assert(not requires { T::Count; }, "Ambiguous enum type count");
-        auto constexpr maxval = to_underlying(T::Max);
-        static_assert(std::size_t{maxval} < std::numeric_limits<std::size_t>::max());
-        return std::size_t{maxval+1};
-    }
-    else if constexpr(requires { T::Count; })
-        return std::size_t{to_underlying(T::Count)};
-    else
-    {
-        static_assert(dependent_false<T>, "Missing Max or Count enumeration");
-        return 1;
-    }
-}
 
 template<typename T>
 concept dereferenceable = requires(T& p) { *p; };
@@ -65,16 +46,10 @@ struct assign_result {
 } // namespace al
 
 namespace al::detail {
-#if defined(_WIN32)
-    using char_t = wchar_t;
-#else
-    using char_t = char;
-#endif
-
     [[noreturn]] inline
-    auto assert_failure(char_t const* fname [[maybe_unused]], int const linenum [[maybe_unused]],
-        char const*const funcname [[maybe_unused]],
-        char_t const*const condition [[maybe_unused]]) noexcept -> void
+    auto assert_failure(char const*const condition [[maybe_unused]],
+        std::source_location const location [[maybe_unused]] = std::source_location::current())
+        noexcept -> void
     {
         /* Touching internals to report assertion failures for libstdc++,
          * libc++, and MS STL, without relying on assert() that's compiled away
@@ -82,8 +57,8 @@ namespace al::detail {
          */
 #if defined(_WIN32)
 #if defined(_DEBUG)
-        if(_CrtDbgReportW(_CRT_ASSERT, fname, linenum, nullptr, L"%s: Assertion '%ls' failed",
-            funcname, condition) == 1)
+        if(_CrtDbgReport(_CRT_ASSERT, location.file_name(), static_cast<int>(location.line()),
+            nullptr, "%s: Assertion '%s' failed", location.function_name(), condition) == 1)
             __debugbreak();
 #endif
         __fastfail(5/*FAST_FAIL_INVALID_ARG*/);
@@ -91,7 +66,8 @@ namespace al::detail {
 #elif defined(__GLIBCXX__)
 
 #if defined(_GLIBCXX_VERBOSE_ASSERT)
-        std::__glibcxx_assert_fail(fname, linenum, funcname, condition);
+        std::__glibcxx_assert_fail(location.file_name(), static_cast<int>(location.line()),
+            location.function_name(), condition);
 #else
         __builtin_abort();
 #endif
@@ -105,8 +81,8 @@ namespace al::detail {
 
 #else
 
-        _LIBCPP_VERBOSE_ABORT("%s:%d: %s: Assertion '%s' failed\n", fname, linenum, funcname,
-            condition);
+        _LIBCPP_VERBOSE_ABORT("%s:%u: %s: Assertion '%s' failed\n", location.file_name(),
+            location.line(), location.function_name(), condition);
 #endif
 
 #else
