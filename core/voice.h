@@ -131,7 +131,7 @@ struct VoiceProps {
     float RoomRolloffFactor;
     float DopplerFactor;
 
-    std::array<float, 2> StereoPan;
+    std::array<float, 2> StereoAngles;
 
     float Radius;
     float EnhWidth;
@@ -265,7 +265,7 @@ struct Voice {
     void mix(State vstate, ContextBase& context, std::chrono::nanoseconds deviceTime,
         unsigned samplesToDo) noexcept NONBLOCKING;
 
-    void prepare(DeviceBase *device);
+    void prepare(DeviceBase& device);
 
     static void InitMixer(std::optional<std::string> const &resopt);
 };
