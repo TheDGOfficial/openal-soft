@@ -9,14 +9,14 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "alcomplex.h"
 #include "core/bufferline.h"
 #include "polyphase_resampler.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
+import alcomplex;
 import core.ambi_utils;
 import core.buffer_storage;
 import core.context;
@@ -53,6 +53,7 @@ import vector;
 #include <variant>
 #include <vector>
 
+#include "alcomplex.hpp"
 #include "core/ambi_utils.hpp"
 #include "core/buffer_storage.h"
 #include "core/context.h"

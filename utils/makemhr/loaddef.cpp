@@ -23,18 +23,17 @@
 
 #include "config.h"
 
-#include "loaddef.h"
-
-#include "makemhr.h"
 #include "polyphase_resampler.h"
 #include "sofa-support.h"
 
 #include "mysofa.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
+import makemhr;
 
+import alcomplex;
 import alstring;
 import fmtlib;
 import gsl;
@@ -45,7 +44,6 @@ import gsl;
 #include <algorithm>
 #include <bit>
 #include <cctype>
-#include <char_traits>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -67,6 +65,8 @@ import gsl;
 #include "fmt/base.h"
 #include "fmt/ostream.h"
 #include "gsl/gsl"
+#include "loaddef.h"
+#include "makemhr.h"
 #include "opthelpers.hpp"
 #endif
 
@@ -1188,10 +1188,10 @@ auto LoadSource(SourceRefT *src, unsigned const hrirRate, std::span<double> cons
 auto MatchChannelType(const std::string_view ident) -> ChannelTypeT
 {
     if(al::ci_equal(ident, "mono"sv))
-        return CT_MONO;
+        return ChannelTypeT::Mono;
     if(al::ci_equal(ident, "stereo"sv))
-        return CT_STEREO;
-    return CT_NONE;
+        return ChannelTypeT::Stereo;
+    return ChannelTypeT::None;
 }
 
 
@@ -1251,16 +1251,13 @@ auto ProcessMetrics(TokenReaderT *tr, unsigned const fftSize, unsigned const tru
             if(type.empty())
                 return false;
             hData->mChannelType = MatchChannelType(type);
-            if(hData->mChannelType == CT_NONE)
+            if(hData->mChannelType == ChannelTypeT::None)
             {
                 TrErrorAt(tr, line, col, "Expected a channel type.");
                 return false;
             }
-            if(hData->mChannelType == CT_STEREO)
-            {
-                if(chanMode == CM_ForceMono)
-                    hData->mChannelType = CT_MONO;
-            }
+            if(hData->mChannelType == ChannelTypeT::Stereo and chanMode == ChannelModeT::ForceMono)
+                hData->mChannelType = ChannelTypeT::Mono;
             hasType = 1;
         }
         else if(al::ci_equal(ident, "points"sv))
@@ -1422,13 +1419,13 @@ auto ProcessMetrics(TokenReaderT *tr, unsigned const fftSize, unsigned const tru
         TrError(tr, "Distance cannot start below head radius.");
         return false;
     }
-    if(hData->mChannelType == CT_NONE)
-        hData->mChannelType = CT_MONO;
+    if(hData->mChannelType == ChannelTypeT::None)
+        hData->mChannelType = ChannelTypeT::Mono;
     const auto azs = std::span{azCounts}.first<MAX_FD_COUNT>();
     if(!PrepareHrirData(std::span{distances}.first(fdCount), evCounts, azs, hData))
     {
         fmt::println(std::cerr, "Error:  Out of memory.");
-        exit(-1);
+        std::exit(-1);
     }
     return true;
 }
@@ -1727,7 +1724,7 @@ void AverageHrirMagnitude(unsigned const fftSize, std::span<double const> const 
 // Process the list of sources in the data set definition.
 auto ProcessSources(TokenReaderT *tr, HrirDataT *hData, unsigned const outRate) -> bool
 {
-    const auto channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    const auto channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
     hData->mHrirsBase.resize(size_t{channels} * hData->mIrCount * hData->mIrSize);
     const auto hrirs = std::span{hData->mHrirsBase};
     auto hrir = std::vector(hData->mIrSize, 0.0);
@@ -1770,7 +1767,7 @@ auto ProcessSources(TokenReaderT *tr, HrirDataT *hData, unsigned const outRate) 
             if(!ReadSofaRef(tr, &src))
                 return false;
 
-            if(hData->mChannelType == CT_STEREO)
+            if(hData->mChannelType == ChannelTypeT::Stereo)
             {
                 const auto type = TrReadIdent(tr);
                 if(type.empty())
@@ -1778,13 +1775,13 @@ auto ProcessSources(TokenReaderT *tr, HrirDataT *hData, unsigned const outRate) 
 
                 switch(MatchChannelType(type))
                 {
-                case CT_NONE:
+                case ChannelTypeT::None:
                     TrErrorAt(tr, line, col, "Expected a channel type.");
                     return false;
-                case CT_MONO:
+                case ChannelTypeT::Mono:
                     src.mChannel = 0;
                     break;
-                case CT_STEREO:
+                case ChannelTypeT::Stereo:
                     src.mChannel = 1;
                     break;
                 }
@@ -1795,7 +1792,7 @@ auto ProcessSources(TokenReaderT *tr, HrirDataT *hData, unsigned const outRate) 
                 if(type.empty())
                     return false;
 
-                if(MatchChannelType(type) != CT_MONO)
+                if(MatchChannelType(type) != ChannelTypeT::Mono)
                 {
                     TrErrorAt(tr, line, col, "Expected a mono channel type.");
                     return false;
@@ -1911,7 +1908,7 @@ auto ProcessSources(TokenReaderT *tr, HrirDataT *hData, unsigned const outRate) 
                 return false;
 
             auto ti = 0u;
-            if(hData->mChannelType == CT_STEREO)
+            if(hData->mChannelType == ChannelTypeT::Stereo)
             {
                 const auto ident = TrReadIdent(tr);
                 if(ident.empty())
@@ -1939,7 +1936,7 @@ auto ProcessSources(TokenReaderT *tr, HrirDataT *hData, unsigned const outRate) 
                 break;
             TrReadOperator(tr, "+");
         }
-        if(hData->mChannelType == CT_STEREO)
+        if(hData->mChannelType == ChannelTypeT::Stereo)
         {
             if(azd->mIrs[0].empty())
             {

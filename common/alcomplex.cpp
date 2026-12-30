@@ -1,12 +1,11 @@
 
 #include "config.h"
 
-#include "alcomplex.h"
-
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
+import alcomplex;
 import gsl;
 #include "opthelper_macros.hpp"
 
@@ -15,10 +14,13 @@ import gsl;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <numbers>
 #include <ranges>
 
+#include "alcomplex.hpp"
 #include "bit.hpp"
 #include "gsl/gsl"
 #include "opthelpers.hpp"
@@ -198,7 +200,7 @@ void complex_hilbert(std::span<std::complex<double>> const buffer) noexcept NONB
 
     auto const inverse_size = 1.0 / gsl::narrow_cast<double>(buffer.size());
     auto bufiter = buffer.begin();
-    auto const halfiter = std::next(bufiter, gsl::narrow_cast<ptrdiff_t>(buffer.size()>>1));
+    auto const halfiter = std::next(bufiter, gsl::narrow_cast<std::ptrdiff_t>(buffer.size()>>1));
 
     *bufiter *= inverse_size; ++bufiter;
     bufiter = std::transform(bufiter, halfiter, bufiter,
